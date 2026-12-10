@@ -1,0 +1,16 @@
+CM E26BYK 145 MHz Half-Wave Dipole - Free Space Baseline
+CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)
+CM Total tube length L = 0.957 m (957 mm), Radius = 0.0047625 m (4.7625 mm)
+CM Sweep: 134 to 157 MHz (0.25 MHz step), Free Space, Extended Thin-Wire Kernel
+CE
+SY L=0.957
+SY rad=0.0047625
+GW 1 21 0 0 -L/2 0 0 L/2 rad
+GE 0
+GN -1
+LD 5 0 0 0 37700000
+EK
+EX 0 1 11 0 1 0
+FR 0 93 0 0 134.0 0.25
+RP 0 37 73 1000 0 0 5 5
+EN
