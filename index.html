@@ -22,7 +22,6 @@
       --min-color: #f472b6;    /* Lowest SWR Point */
       --res-color: #fde047;    /* Resonant (X=0) Point */
       --ref-color: #94a3b8;    /* Locked baseline */
-      --band-stroke: rgba(52, 211, 153, 0.38);
       --danger: #fb7185;
       --warn: #fbbf24;
       --ok: #34d399;
@@ -40,11 +39,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background: radial-gradient(circle at top right, #162244 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.35;
+      line-height: 1.32;
     }
 
-    /* Fallback scroll only on small mobile/short viewports */
-    @media (max-width: 920px), (max-height: 560px) {
+    @media (max-width: 900px), (max-height: 520px) {
       html, body {
         height: auto;
         overflow: auto;
@@ -53,42 +51,44 @@
 
     .app-shell {
       height: 100vh;
-      max-width: 1600px;
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 10px 16px 12px;
+      padding: 8px 14px 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
-    @media (max-width: 920px), (max-height: 560px) {
+    @media (max-width: 900px), (max-height: 520px) {
       .app-shell {
         height: auto;
         min-height: 100vh;
       }
     }
 
-    /* Top Header + View Toggles Bar */
+    /* Top Header + Show/Hide & Auto-Layout Toolbar */
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      gap: 8px 14px;
+      padding: 6px 12px;
+      background: rgba(18, 25, 49, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       flex-shrink: 0;
     }
 
     .title-group {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 10px;
       flex-wrap: wrap;
     }
 
     .title-group h1 {
-      font-size: 1.18rem;
+      font-size: 1.08rem;
       font-weight: 700;
       letter-spacing: -0.01em;
       display: flex;
@@ -97,9 +97,9 @@
     }
 
     .badge {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: var(--accent-dim);
       color: var(--accent);
@@ -108,19 +108,19 @@
 
     .subtitle {
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
-    .view-toggles {
+    .view-toolbar {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .view-toggles-label {
-      font-size: 0.74rem;
-      font-weight: 600;
+    .toolbar-label {
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -128,18 +128,19 @@
     }
 
     .toggle-pill {
-      background: var(--bg-panel);
+      background: var(--bg-input);
       color: var(--text-muted);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.75rem;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
+      user-select: none;
     }
 
     .toggle-pill:hover {
@@ -153,23 +154,54 @@
       color: #fff;
     }
 
-    .toggle-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #475569;
+    .check-box {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1.5px solid #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      line-height: 1;
+      color: transparent;
     }
 
-    .toggle-pill.active .toggle-dot {
-      background: var(--ok);
-      box-shadow: 0 0 6px var(--ok);
+    .toggle-pill.active .check-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b1020;
+      font-weight: 900;
     }
 
-    /* Compact Controls Strip */
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 3px;
+    }
+
+    .layout-select {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .layout-select:focus, .layout-select:hover {
+      border-color: var(--accent);
+    }
+
+    /* Compact Parameter Sliders Strip */
     .controls-grid {
       display: grid;
       grid-template-columns: 1.25fr 1.25fr 1fr;
-      gap: 10px;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -183,20 +215,20 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+      padding: 8px 11px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     }
 
     .control-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
       gap: 8px;
     }
 
     .control-label {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-muted);
       text-transform: uppercase;
@@ -204,7 +236,7 @@
     }
 
     .control-meta {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
@@ -214,7 +246,7 @@
     }
 
     .control-value {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--accent);
@@ -224,12 +256,12 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input[type="range"] {
       flex: 1;
-      min-width: 80px;
+      min-width: 70px;
       -webkit-appearance: none;
       appearance: none;
       height: 6px;
@@ -265,8 +297,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 5px;
-      padding: 3px 7px;
-      font-size: 0.72rem;
+      padding: 2.5px 6.5px;
+      font-size: 0.71rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.14s ease;
@@ -309,37 +341,37 @@
     .presets-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       align-items: center;
     }
 
     .presets-row span {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       color: var(--text-muted);
     }
 
     .num-input {
-      width: 68px;
+      width: 66px;
       background: var(--bg-input);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 5px;
-      padding: 2px 6px;
-      font-size: 0.78rem;
+      padding: 2px 5px;
+      font-size: 0.77rem;
       font-weight: 600;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Main Flexible Stage (fills remaining 100vh without scrolling) */
+    /* Main Single-Screen Workspace (Zero Scroll) */
     .workspace-stage {
       flex: 1;
       min-height: 0;
       display: flex;
-      gap: 12px;
+      gap: 10px;
     }
 
-    @media (max-width: 920px), (max-height: 560px) {
+    @media (max-width: 900px), (max-height: 520px) {
       .workspace-stage {
         flex-direction: column;
       }
@@ -347,22 +379,28 @@
 
     /* Vertical Dipole Left Dock */
     .dipole-card {
-      width: 268px;
+      width: 248px;
       flex-shrink: 0;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 11px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
       min-height: 0;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     }
 
-    @media (max-width: 920px) {
+    .dipole-card.solo-dipole {
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 900px) {
       .dipole-card {
         width: 100%;
-        height: 440px;
+        height: 420px;
       }
     }
 
@@ -373,7 +411,7 @@
       background: #0d1428;
       border: 1px solid var(--border);
       border-radius: 8px;
-      margin: 7px 0;
+      margin: 6px 0;
       overflow: hidden;
     }
 
@@ -386,11 +424,11 @@
     }
 
     .dipole-footer {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--text-muted);
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 2px;
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
@@ -399,51 +437,90 @@
       display: flex;
       justify-content: space-between;
       border-top: 1px solid rgba(39, 53, 92, 0.55);
-      padding-top: 3px;
+      padding-top: 2px;
     }
 
-    /* Dynamic Plot Stage */
+    /* Dynamic Auto-Layout Plot Stage */
     .plots-stage {
       flex: 1;
       min-width: 0;
       min-height: 0;
       display: grid;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .plots-stage.count-1 {
+    /* Auto-Layout Presets */
+    .plots-stage.layout-single {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
     }
 
-    .plots-stage.count-2 {
+    .plots-stage.layout-two-cols {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
     }
 
-    .plots-stage.count-3 {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 0.85fr);
+    .plots-stage.layout-xy-plus-smith {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
       grid-template-rows: minmax(0, 1fr);
     }
 
-    .plots-stage.count-4 {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    .plots-stage.layout-two-rows {
+      grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    @media (max-width: 1150px) {
-      .plots-stage.count-3 {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-      }
+    /* Bento 3-panel: Left column stacks 2 XY plots, Right column is full-height square Smith Chart */
+    .plots-stage.layout-bento-smith {
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.96fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     }
 
-    @media (max-width: 920px) {
-      .plots-stage.count-2,
-      .plots-stage.count-3,
-      .plots-stage.count-4 {
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
+    .plots-stage.layout-bento-smith > .span-tall {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+
+    /* Bento 3-panel without Smith: Top 2 plots side-by-side, Bottom full-width panel */
+    .plots-stage.layout-bento-bottom {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    }
+
+    .plots-stage.layout-bento-bottom > .span-wide {
+      grid-column: 1 / span 2;
+    }
+
+    /* 3 equal columns (manual row mode) */
+    .plots-stage.layout-three-cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* 4 panels: 2x2 grid keeping XY plots on left and Smith + Tuning on right */
+    .plots-stage.layout-grid-2x2 {
+      grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.98fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-grid-2x2 > #panelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-grid-2x2 > #panelSwr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-grid-2x2 > #panelSmith { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-grid-2x2 > #panelDiag { grid-column: 2; grid-row: 2; }
+
+    /* Vertical stack mode */
+    .plots-stage.layout-stack {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: minmax(0, 1fr);
+    }
+
+    @media (max-width: 900px) {
+      .plots-stage {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto !important;
+      }
+      .plots-stage > * {
+        grid-column: auto !important;
+        grid-row: auto !important;
       }
     }
 
@@ -451,7 +528,7 @@
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 11px;
       display: flex;
       flex-direction: column;
       min-width: 0;
@@ -462,26 +539,34 @@
     .card-top-bar {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
       flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .title-inline {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .plot-title {
-      font-size: 0.89rem;
+      font-size: 0.86rem;
       font-weight: 700;
     }
 
     .plot-subtitle {
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
     }
 
     .card-right-head {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
@@ -491,9 +576,9 @@
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 5px;
-      width: 22px;
-      height: 22px;
-      font-size: 0.76rem;
+      width: 20px;
+      height: 20px;
+      font-size: 0.72rem;
       line-height: 1;
       cursor: pointer;
       display: inline-flex;
@@ -506,42 +591,42 @@
     .hide-btn:hover {
       color: #fff;
       border-color: var(--danger);
-      background: rgba(251, 113, 133, 0.2);
+      background: rgba(251, 113, 133, 0.22);
     }
 
     /* Embedded Live Readout Strip inside each Plot */
     .plot-readout {
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 9px;
-      margin-bottom: 7px;
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px;
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
       flex-shrink: 0;
     }
 
     .readout-primary {
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--text);
     }
 
     .readout-secondary {
       color: var(--text-muted);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     .legend {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.73rem;
+      font-size: 0.71rem;
       color: var(--text-muted);
       align-items: center;
     }
@@ -553,13 +638,12 @@
     }
 
     .swatch {
-      width: 11px;
+      width: 10px;
       height: 3px;
       border-radius: 2px;
       display: inline-block;
     }
 
-    /* Flexible zero-overflow Canvas container */
     .canvas-wrap {
       position: relative;
       flex: 1;
@@ -568,9 +652,9 @@
       overflow: hidden;
     }
 
-    @media (max-width: 920px), (max-height: 560px) {
+    @media (max-width: 900px), (max-height: 520px) {
       .canvas-wrap {
-        min-height: 260px;
+        min-height: 240px;
       }
     }
 
@@ -591,27 +675,27 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .tuning-callout {
       background: var(--bg-card);
       border-left: 3px solid var(--accent);
-      border-radius: 7px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      line-height: 1.45;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.79rem;
+      line-height: 1.42;
     }
 
     .table-mini {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-variant-numeric: tabular-nums;
     }
 
     .table-mini th, .table-mini td {
-      padding: 5px 6px;
+      padding: 4px 6px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
@@ -632,7 +716,7 @@
       border: 1px dashed var(--border);
       border-radius: 10px;
       color: var(--text-muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .hidden-panel {
@@ -643,7 +727,7 @@
       background: rgba(251, 113, 133, 0.15);
       border: 1px solid var(--danger);
       color: #fecdd3;
-      padding: 10px 14px;
+      padding: 8px 12px;
       border-radius: 8px;
       display: none;
       flex-shrink: 0;
@@ -654,33 +738,42 @@
   <div class="app-shell">
     <div id="errorBanner" class="error-banner"></div>
 
-    <!-- Header + Show/Hide Plot Toggles -->
+    <!-- Header + Show/Hide Plots & Auto-Layout Bar -->
     <header>
       <div class="title-group">
         <h1>
           E26BYK Vertical Half-Wave Dipole
-          <span class="badge">4nec2 Lookup Table</span>
+          <span class="badge">4nec2</span>
         </h1>
-        <span class="subtitle">3/8" (9.525 mm OD) Al Tube · Free Space · <span id="gridCountPill">93,093 pts</span></span>
+        <span class="subtitle">3/8" (9.525 mm) Al Tube · Free Space · <span id="gridCountPill">93,093 pts</span></span>
       </div>
 
-      <div class="view-toggles">
-        <span class="view-toggles-label">Show / Hide:</span>
+      <div class="view-toolbar">
+        <span class="toolbar-label">Plots:</span>
         <button class="toggle-pill active" data-panel="panelDipole">
-          <span class="toggle-dot"></span>Vertical Dipole
+          <span class="check-box">✓</span>Vertical Dipole
         </button>
         <button class="toggle-pill active" data-panel="panelImp">
-          <span class="toggle-dot"></span>Impedance Plot
+          <span class="check-box">✓</span>Impedance
         </button>
         <button class="toggle-pill active" data-panel="panelSwr">
-          <span class="toggle-dot"></span>VSWR Plot
+          <span class="check-box">✓</span>VSWR
         </button>
-        <button class="toggle-pill" data-panel="panelSmith">
-          <span class="toggle-dot"></span>Smith Chart
+        <button class="toggle-pill active" data-panel="panelSmith">
+          <span class="check-box">✓</span>Smith Chart
         </button>
         <button class="toggle-pill" data-panel="panelDiag">
-          <span class="toggle-dot"></span>Tuning &amp; 2m Table
+          <span class="check-box">✓</span>2m Tuning
         </button>
+
+        <span class="toolbar-divider"></span>
+        <span class="toolbar-label">Layout:</span>
+        <select id="layoutModeSelect" class="layout-select" title="Choose plot arrangement">
+          <option value="auto" selected>Auto Fit</option>
+          <option value="columns">Side-by-Side Row</option>
+          <option value="grid">2×2 Grid</option>
+          <option value="stack">Vertical Stack</option>
+        </select>
       </div>
     </header>
 
@@ -715,7 +808,7 @@
       <div class="panel">
         <div class="control-header">
           <span class="control-label">Frequency (f)</span>
-          <span class="control-meta">λ/2: <strong id="halfWaveDisplay">1033.8 mm</strong></span>
+          <span class="control-meta">Free λ/2: <strong id="halfWaveDisplay">1033.8 mm</strong></span>
           <span class="control-value" id="freqDisplay">145.00 MHz</span>
         </div>
         <div class="slider-row">
@@ -739,7 +832,7 @@
       <!-- Tracking & Scale Options -->
       <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
         <div class="control-header" style="margin-bottom:2px;">
-          <span class="control-label">Tracking &amp; Plot Scale</span>
+          <span class="control-label">Point Tracking &amp; Scale</span>
           <span class="control-meta">Z₀ = <strong>50 Ω</strong></span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px;">
@@ -788,20 +881,20 @@
         </div>
       </div>
 
-      <!-- Empty Fallback when all right-side panels are hidden -->
+      <!-- Empty Fallback when all panels are hidden -->
       <div class="empty-stage" id="emptyStage">
         <span>All plots are currently hidden.</span>
-        <button class="action-btn active" id="btnRestoreDefault">Show Impedance &amp; VSWR Plots</button>
+        <button class="action-btn active" id="btnRestoreDefault">Restore Default View</button>
       </div>
 
-      <!-- Right Dynamic Plot Grid -->
-      <div class="plots-stage count-2" id="plotsStage">
+      <!-- Right Dynamic Auto-Layout Plot Stage -->
+      <div class="plots-stage layout-bento-smith" id="plotsStage">
         <!-- Plot 1: Impedance vs. Frequency -->
         <div class="plot-card" id="panelImp">
           <div class="card-top-bar">
-            <div>
-              <div class="plot-title">Impedance vs. Frequency (134–157 MHz)</div>
-              <div class="plot-subtitle" id="impFreqSub">At Total Tube Length L = 961 mm</div>
+            <div class="title-inline">
+              <span class="plot-title">Impedance vs. Frequency</span>
+              <span class="plot-subtitle" id="impFreqSub">L = 961 mm</span>
             </div>
             <div class="card-right-head">
               <div class="legend">
@@ -825,9 +918,9 @@
         <!-- Plot 2: VSWR vs. Frequency -->
         <div class="plot-card" id="panelSwr">
           <div class="card-top-bar">
-            <div>
-              <div class="plot-title">VSWR (50 Ω) vs. Frequency (134–157 MHz)</div>
-              <div class="plot-subtitle" id="swrFreqSub">At Total Tube Length L = 961 mm</div>
+            <div class="title-inline">
+              <span class="plot-title">VSWR (50 Ω) vs. Frequency</span>
+              <span class="plot-subtitle" id="swrFreqSub">L = 961 mm</span>
             </div>
             <div class="card-right-head">
               <div class="legend">
@@ -847,14 +940,25 @@
           </div>
         </div>
 
-        <!-- Plot 3 (Toggleable): Smith Chart -->
-        <div class="plot-card hidden-panel" id="panelSmith">
+        <!-- Plot 3: Interactive Normalized Smith Chart (Shown by default!) -->
+        <div class="plot-card span-tall" id="panelSmith">
           <div class="card-top-bar">
-            <div>
-              <div class="plot-title">Normalized Smith Chart (Z₀ = 50 Ω)</div>
-              <div class="plot-subtitle">▲ Selected f · ◆ Min SWR · ● X = 0</div>
+            <div class="title-inline">
+              <span class="plot-title">Smith Chart (Z₀ = 50 Ω)</span>
+              <span class="plot-subtitle">134–157 MHz</span>
             </div>
-            <button class="hide-btn" data-hide="panelSmith" title="Hide Smith Chart">✕</button>
+            <div class="card-right-head">
+              <div class="legend">
+                <span class="legend-item" style="color:#38bdf8;">▲ f</span>
+                <span class="legend-item" style="color:#fbcfe8;">◆ Min SWR</span>
+                <span class="legend-item" style="color:#fef08a;">● X=0</span>
+              </div>
+              <button class="hide-btn" data-hide="panelSmith" title="Hide Smith Chart">✕</button>
+            </div>
+          </div>
+          <div class="plot-readout">
+            <span class="readout-primary" id="smithReadoutMain">z = —</span>
+            <span class="readout-secondary" id="smithReadoutGamma">|Γ| = —</span>
           </div>
           <div class="canvas-wrap">
             <canvas id="canvasSmith"></canvas>
@@ -864,9 +968,8 @@
         <!-- Panel 4 (Toggleable): Field-Tuning Diagnostic & 2m Table -->
         <div class="plot-card hidden-panel" id="panelDiag">
           <div class="card-top-bar">
-            <div>
-              <div class="plot-title">Field-Tuning Diagnostic &amp; 2m Band Check</div>
-              <div class="plot-subtitle">Practical trim strategy at selected (L, f)</div>
+            <div class="title-inline">
+              <span class="plot-title">Field-Tuning &amp; 2m Band Check</span>
             </div>
             <button class="hide-btn" data-hide="panelDiag" title="Hide Tuning Panel">✕</button>
           </div>
@@ -938,11 +1041,12 @@
         followMode: "none", // "none" | "swr" | "res"
         swrMaxY: 5.0,
         hoverFreqIdx: null,
+        layoutMode: "auto", // "auto" | "columns" | "grid" | "stack"
         visible: {
           panelDipole: true,
           panelImp: true,
           panelSwr: true,
-          panelSmith: false,
+          panelSmith: true,  // Shown by default!
           panelDiag: false,
         },
       };
@@ -1146,32 +1250,94 @@
         };
       }
 
-      // Panel Visibility Management
+      // Smart Auto-Layout & Panel Visibility Engine
       const rightPanelIds = ["panelImp", "panelSwr", "panelSmith", "panelDiag"];
       const plotsStage = document.getElementById("plotsStage");
       const emptyStage = document.getElementById("emptyStage");
+      const dipoleCard = document.getElementById("panelDipole");
+      const layoutClasses = [
+        "layout-single",
+        "layout-two-cols",
+        "layout-xy-plus-smith",
+        "layout-two-rows",
+        "layout-bento-smith",
+        "layout-bento-bottom",
+        "layout-three-cols",
+        "layout-grid-2x2",
+        "layout-stack",
+        "hidden-panel",
+      ];
 
       function applyPanelVisibility() {
-        document.getElementById("panelDipole").classList.toggle("hidden-panel", !state.visible.panelDipole);
+        const visDipole = state.visible.panelDipole;
+        dipoleCard.classList.toggle("hidden-panel", !visDipole);
 
-        let rightCount = 0;
+        const activeRight = [];
         for (const pid of rightPanelIds) {
-          const isVis = state.visible[pid];
-          document.getElementById(pid).classList.toggle("hidden-panel", !isVis);
-          if (isVis) rightCount++;
+          const el = document.getElementById(pid);
+          const isVis = !!state.visible[pid];
+          el.classList.toggle("hidden-panel", !isVis);
+          el.classList.remove("span-tall", "span-wide");
+          if (isVis) activeRight.push(pid);
         }
 
         document.querySelectorAll(".toggle-pill[data-panel]").forEach((btn) => {
           btn.classList.toggle("active", !!state.visible[btn.dataset.panel]);
         });
 
-        plotsStage.classList.remove("count-1", "count-2", "count-3", "count-4", "hidden-panel");
-        if (rightCount === 0) {
+        plotsStage.classList.remove(...layoutClasses);
+        dipoleCard.classList.toggle("solo-dipole", visDipole && activeRight.length === 0);
+
+        if (activeRight.length === 0) {
           plotsStage.classList.add("hidden-panel");
-          emptyStage.style.display = "flex";
+          emptyStage.style.display = visDipole ? "none" : "flex";
         } else {
           emptyStage.style.display = "none";
-          plotsStage.classList.add(`count-${rightCount}`);
+          const n = activeRight.length;
+          const mode = state.layoutMode;
+
+          if (n === 1) {
+            plotsStage.classList.add("layout-single");
+          } else if (mode === "stack") {
+            plotsStage.classList.add("layout-stack");
+          } else if (mode === "columns") {
+            plotsStage.classList.add(n === 2 ? "layout-two-cols" : n === 3 ? "layout-three-cols" : "layout-grid-2x2");
+          } else if (mode === "grid") {
+            if (n === 2) {
+              plotsStage.classList.add("layout-two-cols");
+            } else if (n === 3) {
+              if (state.visible.panelSmith) {
+                plotsStage.classList.add("layout-bento-smith");
+                document.getElementById("panelSmith").classList.add("span-tall");
+              } else {
+                plotsStage.classList.add("layout-bento-bottom");
+                document.getElementById(activeRight[2]).classList.add("span-wide");
+              }
+            } else {
+              plotsStage.classList.add("layout-grid-2x2");
+            }
+          } else {
+            // Smart "auto" mode tailored to plot types
+            if (n === 2) {
+              if (state.visible.panelSmith && (state.visible.panelImp || state.visible.panelSwr)) {
+                plotsStage.classList.add("layout-xy-plus-smith");
+              } else {
+                plotsStage.classList.add("layout-two-cols");
+              }
+            } else if (n === 3) {
+              if (state.visible.panelSmith) {
+                // Stack the 2 XY panels on left, give Smith Chart full square height on right!
+                plotsStage.classList.add("layout-bento-smith");
+                document.getElementById("panelSmith").classList.add("span-tall");
+              } else {
+                plotsStage.classList.add("layout-bento-bottom");
+                document.getElementById(activeRight[2]).classList.add("span-wide");
+              }
+            } else {
+              // All 4 panels: reorder visually as [Imp, Smith, Swr, Diag] in 2x2 grid
+              plotsStage.classList.add("layout-grid-2x2");
+            }
+          }
         }
 
         requestAnimationFrame(updateAll);
@@ -1193,18 +1359,25 @@
         });
       });
 
-      document.getElementById("btnRestoreDefault").addEventListener("click", () => {
-        state.visible.panelImp = true;
-        state.visible.panelSwr = true;
+      document.getElementById("layoutModeSelect").addEventListener("change", (e) => {
+        state.layoutMode = e.target.value;
         applyPanelVisibility();
       });
 
-      // High-DPI Canvas Setup reading wrapper dimensions
+      document.getElementById("btnRestoreDefault").addEventListener("click", () => {
+        state.visible.panelDipole = true;
+        state.visible.panelImp = true;
+        state.visible.panelSwr = true;
+        state.visible.panelSmith = true;
+        applyPanelVisibility();
+      });
+
+      // High-DPI Canvas Setup
       function prepCanvas(canvas) {
         const dpr = window.devicePixelRatio || 1;
         const rect = canvas.parentElement.getBoundingClientRect();
-        const w = Math.max(160, Math.floor(rect.width));
-        const h = Math.max(120, Math.floor(rect.height));
+        const w = Math.max(120, Math.floor(rect.width));
+        const h = Math.max(90, Math.floor(rect.height));
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
@@ -1228,9 +1401,9 @@
         const { ctx, w, h } = prepCanvas(canvas);
         ctx.clearRect(0, 0, w, h);
 
-        const pad = { left: 48, right: 14, top: 12, bottom: 28 };
-        const pw = w - pad.left - pad.right;
-        const ph = h - pad.top - pad.bottom;
+        const pad = { left: 46, right: 12, top: 10, bottom: 26 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
 
         const xMin = cfg.xVals[0];
         const xMax = cfg.xVals[cfg.xVals.length - 1];
@@ -1258,10 +1431,10 @@
           ctx.stroke();
         }
 
-        const yTicks = Math.max(4, Math.min(8, Math.floor(ph / 45)));
+        const yTicks = Math.max(3, Math.min(8, Math.floor(ph / 38)));
         const yStep = niceStep(yMax - yMin, yTicks);
         const yFirst = Math.ceil(yMin / yStep) * yStep;
-        ctx.font = "11px -apple-system, Segoe UI, sans-serif";
+        ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
 
@@ -1276,10 +1449,10 @@
 
           ctx.fillStyle = "#8fa1c7";
           const label = Math.abs(yStep) < 1 ? y.toFixed(1) : Math.round(y).toString();
-          ctx.fillText(label, pad.left - 6, py);
+          ctx.fillText(label, pad.left - 5, py);
         }
 
-        const xTicks = Math.max(5, Math.min(10, Math.floor(pw / 65)));
+        const xTicks = Math.max(4, Math.min(10, Math.floor(pw / 60)));
         const xStep = niceStep(xMax - xMin, xTicks);
         const xFirst = Math.ceil(xMin / xStep) * xStep;
         ctx.textAlign = "center";
@@ -1299,7 +1472,7 @@
 
         ctx.fillStyle = "#6e80a8";
         ctx.textAlign = "right";
-        ctx.fillText(cfg.xLabel, pad.left + pw, pad.top + ph + 16);
+        ctx.fillText(cfg.xLabel, pad.left + pw, pad.top + ph + 15);
 
         ctx.save();
         ctx.beginPath();
@@ -1322,7 +1495,7 @@
                 ctx.fillStyle = hl.color;
                 ctx.textAlign = "left";
                 ctx.textBaseline = "bottom";
-                ctx.fillText(hl.label, pad.left + 6, py - 2);
+                ctx.fillText(hl.label, pad.left + 5, py - 2);
               }
             }
           }
@@ -1330,7 +1503,7 @@
 
         for (const s of cfg.series) {
           ctx.strokeStyle = s.color;
-          ctx.lineWidth = s.width || 2.2;
+          ctx.lineWidth = s.width || 2.1;
           ctx.setLineDash(s.dash || []);
           ctx.beginPath();
           for (let i = 0; i < cfg.xVals.length; i++) {
@@ -1386,8 +1559,8 @@
           for (const m of vis) {
             if (m.label) {
               let bx = Math.max(pad.left + 4, Math.min(pad.left + pw - m.tw - 4, m.px - m.tw / 2));
-              let by = m.py - m.th - 11;
-              if (by < pad.top + 4) by = m.py + 11;
+              let by = m.py - m.th - 10;
+              if (by < pad.top + 3) by = m.py + 10;
 
               const nearX = Math.max(bx + 4, Math.min(bx + m.tw - 4, m.px));
               const nearY = by + m.th / 2 < m.py ? by + m.th : by;
@@ -1415,7 +1588,7 @@
             }
 
             if (m.shape === "diamond") {
-              const sz = 5.8;
+              const sz = 5.6;
               ctx.fillStyle = m.color;
               ctx.beginPath();
               ctx.moveTo(m.px, m.py - sz);
@@ -1430,7 +1603,7 @@
             } else {
               ctx.fillStyle = m.color;
               ctx.beginPath();
-              ctx.arc(m.px, m.py, 5.0, 0, Math.PI * 2);
+              ctx.arc(m.px, m.py, 4.8, 0, Math.PI * 2);
               ctx.fill();
               ctx.strokeStyle = "#0b1020";
               ctx.lineWidth = 1.6;
@@ -1453,19 +1626,19 @@
             if (s.skipTooltip) continue;
             lines.push(`${s.name}: ${s.format(s.data[cfg.hoverIdx])}`);
           }
-          ctx.font = "11px -apple-system, Segoe UI, sans-serif";
+          ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
           let boxW = 0;
           for (const ln of lines) boxW = Math.max(boxW, ctx.measureText(ln).width);
-          boxW += 16;
-          const boxH = lines.length * 16 + 10;
+          boxW += 14;
+          const boxH = lines.length * 15 + 8;
           const bx = hx + 10 + boxW > pad.left + pw ? hx - boxW - 10 : hx + 10;
-          const by = pad.top + 8;
+          const by = pad.top + 6;
 
-          ctx.fillStyle = "rgba(11, 16, 32, 0.92)";
+          ctx.fillStyle = "rgba(11, 16, 32, 0.93)";
           ctx.strokeStyle = "#33477a";
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(bx, by, boxW, boxH, 6);
+          ctx.roundRect(bx, by, boxW, boxH, 5);
           ctx.fill();
           ctx.stroke();
 
@@ -1473,7 +1646,7 @@
           ctx.textBaseline = "top";
           lines.forEach((ln, k) => {
             ctx.fillStyle = k === 0 ? "#e8eefc" : "#9fb0d6";
-            ctx.fillText(ln, bx + 8, by + 6 + k * 16);
+            ctx.fillText(ln, bx + 7, by + 5 + k * 15);
           });
         }
 
@@ -1486,13 +1659,14 @@
         canvas._plotMap = { pad, pw, ph, xVals: cfg.xVals };
       }
 
+      // Interactive VNA-Style Smith Chart Renderer
       function drawSmithChart(canvas) {
         const { ctx, w, h } = prepCanvas(canvas);
         ctx.clearRect(0, 0, w, h);
 
         const cx = w / 2;
         const cy = h / 2;
-        const rad = Math.max(40, Math.min(w, h) * 0.43);
+        const rad = Math.max(36, Math.min(w, h) * 0.435);
 
         const zToGamma = (rNorm, xNorm) => {
           const den = (rNorm + 1) * (rNorm + 1) + xNorm * xNorm;
@@ -1512,17 +1686,19 @@
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
         ctx.clip();
 
+        // Constant resistance circles: r = 0.2, 0.5, 1.0, 2.0, 5.0
         ctx.lineWidth = 1;
         for (const r of [0.2, 0.5, 1.0, 2.0, 5.0]) {
           const cu = r / (r + 1);
           const cr = 1 / (r + 1);
-          ctx.strokeStyle = r === 1.0 ? "rgba(56, 189, 248, 0.32)" : "rgba(148, 163, 184, 0.18)";
+          ctx.strokeStyle = r === 1.0 ? "rgba(56, 189, 248, 0.34)" : "rgba(148, 163, 184, 0.17)";
           ctx.beginPath();
           ctx.arc(cx + cu * rad, cy, cr * rad, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        // Constant reactance arcs: x = ±0.2, ±0.5, ±1.0, ±2.0
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.15)";
         for (const x of [0.2, 0.5, 1.0, 2.0, -0.2, -0.5, -1.0, -2.0]) {
           const cu = 1;
           const cv = 1 / x;
@@ -1532,19 +1708,34 @@
           ctx.stroke();
         }
 
-        ctx.strokeStyle = "rgba(255,255,255,0.25)";
+        // Real axis (X = 0)
+        ctx.strokeStyle = "rgba(255,255,255,0.24)";
         ctx.beginPath();
         ctx.moveTo(cx - rad, cy);
         ctx.lineTo(cx + rad, cy);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(245, 158, 11, 0.45)";
+        // Resistance axis labels (Ohms)
+        if (rad >= 95) {
+          ctx.fillStyle = "rgba(148, 163, 184, 0.65)";
+          ctx.font = "9.5px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          for (const [rNorm, lbl] of [[0.2, "10Ω"], [0.5, "25Ω"], [1.0, "50Ω"], [2.0, "100Ω"]]) {
+            const g = zToGamma(rNorm, 0);
+            ctx.fillText(lbl, cx + g.u * rad + 2, cy + 3);
+          }
+        }
+
+        // SWR = 2.0 circle (|Gamma| = 1/3)
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.48)";
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.arc(cx, cy, (1 / 3) * rad, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Locked baseline trace
         if (state.refLIdx !== null) {
           ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
           ctx.lineWidth = 1.6;
@@ -1561,6 +1752,10 @@
           ctx.setLineDash([]);
         }
 
+        // Save pixel coordinates of locus for interactive hover/click
+        const locusPts = new Array(numF);
+
+        // Active locus 134..157 MHz
         ctx.strokeStyle = "#38bdf8";
         ctx.lineWidth = 2.2;
         ctx.beginPath();
@@ -1568,20 +1763,20 @@
           const g = zToGamma(R[idx(state.lIdx, fi)] / Z0, X[idx(state.lIdx, fi)] / Z0);
           const px = cx + g.u * rad;
           const py = cy - g.v * rad;
+          locusPts[fi] = { px, py };
           if (fi === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         ctx.stroke();
 
+        // Highlight 2m amateur band segment (144..146 MHz)
         ctx.strokeStyle = "#34d399";
-        ctx.lineWidth = 3.2;
+        ctx.lineWidth = 3.4;
         ctx.beginPath();
         let started = false;
         for (let fi = 0; fi < numF; fi++) {
           if (freqs[fi] >= 144.0 && freqs[fi] <= 146.0) {
-            const g = zToGamma(R[idx(state.lIdx, fi)] / Z0, X[idx(state.lIdx, fi)] / Z0);
-            const px = cx + g.u * rad;
-            const py = cy - g.v * rad;
+            const { px, py } = locusPts[fi];
             if (!started) {
               ctx.moveTo(px, py);
               started = true;
@@ -1592,6 +1787,7 @@
         }
         ctx.stroke();
 
+        // Resonance (X = 0) point marker on real axis
         const resSmith = findResonantFreqAtL(state.lIdx);
         if (resSmith) {
           const resG = zToGamma(resSmith.rRes / Z0, 0);
@@ -1599,19 +1795,18 @@
           const resY = cy - resG.v * rad;
           ctx.fillStyle = "#fde047";
           ctx.beginPath();
-          ctx.arc(resX, resY, 5.2, 0, Math.PI * 2);
+          ctx.arc(resX, resY, 5.0, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = "#0b1020";
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
 
+        // Lowest SWR diamond marker
         const swrInfoSmith = findMinSwrAcrossFreq(state.lIdx);
         if (!swrInfoSmith.isEdge) {
           const minFi = swrInfoSmith.bestFi;
-          const minG = zToGamma(R[idx(state.lIdx, minFi)] / Z0, X[idx(state.lIdx, minFi)] / Z0);
-          const minX = cx + minG.u * rad;
-          const minY = cy - minG.v * rad;
+          const { px: minX, py: minY } = locusPts[minFi];
           const dSz = 5.8;
           ctx.fillStyle = "#f472b6";
           ctx.beginPath();
@@ -1626,9 +1821,8 @@
           ctx.stroke();
         }
 
-        const curG = zToGamma(R[idx(state.lIdx, state.fIdx)] / Z0, X[idx(state.lIdx, state.fIdx)] / Z0);
-        const dotX = cx + curG.u * rad;
-        const dotY = cy - curG.v * rad;
+        // Selected operating frequency triangle marker
+        const { px: dotX, py: dotY } = locusPts[state.fIdx];
         const tSz = 5.8;
         ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
@@ -1641,8 +1835,19 @@
         ctx.lineWidth = 1.3;
         ctx.stroke();
 
+        // Hover marker on Smith Chart synchronized with XY plots
+        if (state.hoverFreqIdx !== null && locusPts[state.hoverFreqIdx]) {
+          const hp = locusPts[state.hoverFreqIdx];
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(hp.px, hp.py, 6.5, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
         ctx.restore();
 
+        // Outer unit circle
         ctx.strokeStyle = "#33477a";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -1650,13 +1855,53 @@
         ctx.stroke();
 
         ctx.fillStyle = "#8fa1c7";
-        ctx.font = "11px -apple-system, Segoe UI, sans-serif";
+        ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText("+jX (Inductive)", 10, 16);
-        ctx.fillText("-jX (Capacitive)", 10, h - 8);
+        ctx.fillText("+jX (Inductive)", 8, 14);
+        ctx.fillText("−jX (Capacitive)", 8, h - 7);
         ctx.textAlign = "right";
         ctx.fillStyle = "#f59e0b";
-        ctx.fillText("SWR 2:1", w - 10, 16);
+        ctx.fillText("SWR 2:1", w - 8, 14);
+        ctx.fillStyle = "#34d399";
+        ctx.fillText("2m Band", w - 8, h - 7);
+
+        // Hover tooltip on Smith Chart
+        if (state.hoverFreqIdx !== null && locusPts[state.hoverFreqIdx]) {
+          const hfi = state.hoverFreqIdx;
+          const hr = R[idx(state.lIdx, hfi)];
+          const hx = X[idx(state.lIdx, hfi)];
+          const hs = SWR[idx(state.lIdx, hfi)];
+          const lines = [
+            `f = ${freqs[hfi].toFixed(2)} MHz`,
+            `Z = ${hr.toFixed(1)} ${hx >= 0 ? "+" : "−"} j${Math.abs(hx).toFixed(1)} Ω`,
+            `VSWR = ${hs >= 99 ? ">99" : hs.toFixed(2)}:1`,
+          ];
+          ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
+          let bw = 0;
+          for (const ln of lines) bw = Math.max(bw, ctx.measureText(ln).width);
+          bw += 14;
+          const bh = lines.length * 15 + 8;
+          const hp = locusPts[hfi];
+          const bx = hp.px + 12 + bw > w ? Math.max(4, hp.px - bw - 12) : hp.px + 12;
+          const by = Math.max(4, Math.min(h - bh - 4, hp.py - bh / 2));
+
+          ctx.fillStyle = "rgba(11, 16, 32, 0.93)";
+          ctx.strokeStyle = "#33477a";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          lines.forEach((ln, k) => {
+            ctx.fillStyle = k === 0 ? "#e8eefc" : "#9fb0d6";
+            ctx.fillText(ln, bx + 7, by + 5 + k * 15);
+          });
+        }
+
+        canvas._smithLocus = locusPts;
       }
 
       // Live-Scaled Vertical Dipole Blueprint
@@ -1779,8 +2024,13 @@
         const swrFormatted = swr >= 99 ? "> 99 : 1" : `${swr.toFixed(2)} : 1`;
         const swrColor = swr <= 1.5 ? "var(--ok)" : swr <= 2.2 ? "var(--warn)" : "var(--danger)";
 
-        const gamma = (swr - 1) / (swr + 1);
-        const rlDb = gamma > 1e-6 ? -20 * Math.log10(gamma) : 60;
+        // Complex reflection coefficient Gamma = (Z - Z0) / (Z + Z0)
+        const gDen = (r + Z0) * (r + Z0) + x * x;
+        const gRe = ((r - Z0) * (r + Z0) + x * x) / gDen;
+        const gIm = (2 * x * Z0) / gDen;
+        const gMag = Math.hypot(gRe, gIm);
+        const gAng = (Math.atan2(gIm, gRe) * 180) / Math.PI;
+        const rlDb = gMag > 1e-6 ? -20 * Math.log10(gMag) : 60;
 
         const resInfo = findResonantFreqAtL(state.lIdx);
         const swrInfo = findMinSwrAcrossFreq(state.lIdx);
@@ -1801,31 +2051,37 @@
         // Readout inside Impedance Plot
         document.getElementById("impFreqReadoutMain").innerHTML =
           `Z (${f.toFixed(2)} MHz) = <span style="color:var(--r-color)">${zFormatted}</span> ` +
-          `<span style="font-weight:500;font-size:0.76rem;color:var(--text-muted)">(|Z| = ${zMag.toFixed(1)} Ω, ∠${zPhase >= 0 ? "+" : ""}${zPhase.toFixed(1)}°)</span>`;
+          `<span style="font-weight:500;font-size:0.74rem;color:var(--text-muted)">(|Z| ${zMag.toFixed(1)} Ω, ∠${zPhase >= 0 ? "+" : ""}${zPhase.toFixed(1)}°)</span>`;
         document.getElementById("impFreqReadoutRes").innerHTML = resInfo
-          ? `<span style="color:var(--res-color);font-weight:600;">● f_res (X=0): ${resInfo.fRes.toFixed(2)} MHz</span> (R = ${resInfo.rRes.toFixed(1)} Ω)`
+          ? `<span style="color:var(--res-color);font-weight:600;">● f_res: ${resInfo.fRes.toFixed(2)} MHz</span> (R = ${resInfo.rRes.toFixed(1)} Ω)`
           : `● f_res (X=0): Outside 134–157 MHz`;
 
         // Readout inside VSWR Plot
         document.getElementById("swrFreqReadoutMain").innerHTML =
           `VSWR (${f.toFixed(2)} MHz) = <span style="color:${swrColor}">${swrFormatted}</span> ` +
-          `<span style="font-weight:500;font-size:0.76rem;color:var(--text-muted)">(RL ${rlDb.toFixed(1)} dB)</span>`;
+          `<span style="font-weight:500;font-size:0.74rem;color:var(--text-muted)">(RL ${rlDb.toFixed(1)} dB)</span>`;
         const bwText =
           swrInfo.bw2 !== null
             ? ` · BW≤2: ${swrInfo.clipped ? "≥" : ""}${swrInfo.bw2.toFixed(1)} MHz`
             : "";
         document.getElementById("swrFreqReadoutMin").innerHTML = swrInfo.isEdge
-          ? `<span style="color:var(--min-color);font-weight:600;">◆ Window Min: ${swrInfo.minSwr >= 99 ? ">99" : swrInfo.minSwr.toFixed(2)}:1 @ ${swrInfo.minFreq.toFixed(2)} MHz</span>`
+          ? `<span style="color:var(--min-color);font-weight:600;">◆ Min: ${swrInfo.minSwr >= 99 ? ">99" : swrInfo.minSwr.toFixed(2)}:1 @ ${swrInfo.minFreq.toFixed(2)} MHz</span>`
           : `<span style="color:var(--min-color);font-weight:600;">◆ Min SWR: ${swrInfo.exactSwr.toFixed(2)}:1 @ ${swrInfo.exactFreq.toFixed(2)} MHz</span>${bwText}`;
 
-        // Diagnostics & 2m Table (updated if visible or lightweight always)
+        // Readout inside Smith Chart
+        document.getElementById("smithReadoutMain").innerHTML =
+          `z = <span style="color:var(--accent)">${(r / Z0).toFixed(2)} ${sign} j${Math.abs(x / Z0).toFixed(2)}</span>`;
+        document.getElementById("smithReadoutGamma").innerHTML =
+          `|Γ| = <strong>${gMag.toFixed(3)}</strong> ∠ ${gAng >= 0 ? "+" : ""}${gAng.toFixed(1)}°`;
+
+        // Diagnostics & 2m Table
         const deltaLen = L - optAtF.minSwrLen;
         let adviceHtml = "";
         if (Math.abs(deltaLen) <= 3) {
           adviceHtml =
             `At <strong>${f.toFixed(2)} MHz</strong>, vertical dipole length <strong>${L} mm</strong> (${(L / 2).toFixed(1)} mm/arm) is at optimal 50 Ω match (` +
             `VSWR <strong>${swr.toFixed(2)}:1</strong>, Z = <strong>${zFormatted}</strong>). ` +
-            `Minimum 50 Ω SWR occurs slightly shorter than X = 0 resonance (${optAtF.resLen ? optAtF.resLen.toFixed(1) + " mm" : "—"}) because R decreases toward 50 Ω.`;
+            `Minimum 50 Ω SWR occurs slightly shorter than X = 0 resonance (${optAtF.resLen ? optAtF.resLen.toFixed(1) + " mm" : "—"}) because R drops toward 50 Ω.`;
         } else if (deltaLen < 0) {
           const ext = Math.abs(deltaLen);
           adviceHtml =
@@ -1861,7 +2117,6 @@
           drawVerticalDipole(L, halfWaveMm, f);
         }
 
-        // Frequency Sweep Arrays (134..157 MHz at state.lIdx)
         const rFreq = new Float64Array(numF);
         const xFreq = new Float64Array(numF);
         const zFreq = new Float64Array(numF);
@@ -1880,10 +2135,10 @@
         }
 
         document.getElementById("impFreqSub").textContent =
-          `Total Tube Length L = ${L} mm (Arm = ${(L / 2).toFixed(1)} mm)`;
+          `L = ${L} mm (Arm ${(L / 2).toFixed(1)} mm)`;
         document.getElementById("swrFreqSub").textContent =
-          `Total Tube Length L = ${L} mm` +
-          (state.refLIdx !== null ? ` vs. Baseline ${lengths[state.refLIdx]} mm` : "");
+          `L = ${L} mm` +
+          (state.refLIdx !== null ? ` vs. ${lengths[state.refLIdx]} mm` : "");
 
         if (state.visible.panelImp) {
           const padY = Math.max(15, (impFreqMax - impFreqMin) * 0.08);
@@ -2140,7 +2395,7 @@
         updateAll();
       });
 
-      function bindPlotInteraction(canvasId) {
+      function bindXYInteraction(canvasId) {
         const canvas = document.getElementById(canvasId);
         function getIdxFromEvent(e) {
           const map = canvas._plotMap;
@@ -2157,20 +2412,53 @@
           state.hoverFreqIdx = getIdxFromEvent(e);
           updateAll();
         });
-
         canvas.addEventListener("mouseleave", () => {
           state.hoverFreqIdx = null;
           updateAll();
         });
-
         canvas.addEventListener("click", (e) => {
           const hi = getIdxFromEvent(e);
           if (hi !== null) setFreqMhz(freqs[hi]);
         });
       }
 
-      bindPlotInteraction("canvasImpFreq");
-      bindPlotInteraction("canvasSwrFreq");
+      // Interactive hover & click along Smith Chart locus
+      function bindSmithInteraction() {
+        const canvas = document.getElementById("canvasSmith");
+        function getNearestLocusFi(e) {
+          const pts = canvas._smithLocus;
+          if (!pts) return null;
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          let bestFi = null;
+          let bestDist = 28; // snap radius in px
+          for (let fi = 0; fi < pts.length; fi++) {
+            const d = Math.hypot(pts[fi].px - mx, pts[fi].py - my);
+            if (d < bestDist) {
+              bestDist = d;
+              bestFi = fi;
+            }
+          }
+          return bestFi;
+        }
+        canvas.addEventListener("mousemove", (e) => {
+          state.hoverFreqIdx = getNearestLocusFi(e);
+          updateAll();
+        });
+        canvas.addEventListener("mouseleave", () => {
+          state.hoverFreqIdx = null;
+          updateAll();
+        });
+        canvas.addEventListener("click", (e) => {
+          const fi = getNearestLocusFi(e);
+          if (fi !== null) setFreqMhz(freqs[fi]);
+        });
+      }
+
+      bindXYInteraction("canvasImpFreq");
+      bindXYInteraction("canvasSwrFreq");
+      bindSmithInteraction();
 
       window.addEventListener("resize", () => requestAnimationFrame(updateAll));
       applyPanelVisibility();
