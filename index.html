@@ -886,7 +886,19 @@
     .plots-stage.layout-two-6 > #ePanelCurr { grid-column: 2; grid-row: 1; }
     .plots-stage.layout-two-6 > #ePanelSmith { grid-column: 2; grid-row: 2; }
     .plots-stage.layout-two-6 > #ePanelPat { grid-column: 3; grid-row: 1; }
-    .plots-stage.layout-two-6 > #ePanelNec { grid-column: 3; grid-row: 2; }
+    .plots-stage.layout-two-6 > #ePanelOpt { grid-column: 3; grid-row: 2; }
+
+    .plots-stage.layout-two-7 {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 1.05fr) minmax(0, 0.85fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-two-7 > #ePanelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-two-7 > #ePanelSwr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-two-7 > #ePanelCurr { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-two-7 > #ePanelSmith { grid-column: 2; grid-row: 2; }
+    .plots-stage.layout-two-7 > #ePanelPat { grid-column: 3; grid-row: 1; }
+    .plots-stage.layout-two-7 > #ePanelOpt { grid-column: 3; grid-row: 2; }
+    .plots-stage.layout-two-7 > #ePanelNec { grid-column: 4; grid-row: 1 / span 2; }
 
     /* Moxon Tab Layouts */
     .plots-stage.layout-mox-4 {
@@ -1742,9 +1754,15 @@
           <button class="toggle-pill active" data-epanel="ePanelSmith">
             <span class="check-box">✓</span>Smith Chart
           </button>
+          <button class="toggle-pill active" data-epanel="ePanelOpt">
+            <span class="check-box">✓</span>CMA-ES Optimizer
+          </button>
           <button class="toggle-pill" data-epanel="ePanelNec">
             <span class="check-box">✓</span>4nec2 Code
           </button>
+
+          <span class="toolbar-divider"></span>
+          <button class="action-btn res-btn" id="eBtnSaveGeomHeader" type="button" title="Save current 2-element geometry in browser storage">★ Save Geometry</button>
 
           <span class="toolbar-divider"></span>
           <span class="toolbar-label">Layout:</span>
@@ -1897,7 +1915,7 @@
         </div>
 
         <!-- Right Dynamic Auto-Layout Stage -->
-        <div class="plots-stage layout-two-4" id="ePlotsStage">
+        <div class="plots-stage layout-two-6" id="ePlotsStage">
           <!-- Plot 1: Impedance & Resistance vs Frequency -->
           <div class="plot-card" id="ePanelImp">
             <div class="card-top-bar">
@@ -2022,7 +2040,42 @@
             </div>
           </div>
 
-          <!-- Panel 6 (Toggleable): 4nec2 Code Box -->
+          <!-- Panel 6: CMA-ES Optimizer & Convergence Plot + Saved Geometries (2-Element) -->
+          <div class="plot-card" id="ePanelOpt">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">CMA-ES Optimizer</span>
+                <span class="plot-subtitle" id="eOptSub">Idle · Starts from current sliders</span>
+              </div>
+              <div class="card-right-head">
+                <button class="hide-btn" data-ehide="ePanelOpt" title="Hide Optimizer">✕</button>
+              </div>
+            </div>
+            <div class="opt-controls-bar">
+              <select id="eOptTarget" class="layout-select" style="padding:2px 5px;font-size:0.7rem;" title="Optimization target">
+                <option value="fb" selected>Max F/B</option>
+                <option value="gain">Max Gain</option>
+              </select>
+              <label class="opt-swr-label" title="Maximum allowed VSWR constraint">
+                SWR &lt;
+                <input type="number" id="eOptSwrMax" class="opt-swr-input" min="1.02" max="5.0" step="0.05" value="1.10" />
+              </label>
+              <button class="action-btn active" id="eOptStartBtn" type="button" title="Start CMA-ES from current geometry (or resume if paused)">▶ Start</button>
+              <button class="action-btn" id="eOptPauseBtn" type="button" disabled title="Pause optimization">⏸ Pause</button>
+              <button class="action-btn" id="eOptResetBtn" type="button" title="Reset optimizer history">↺ Reset</button>
+              <button class="action-btn res-btn" id="eOptSaveBtn" type="button" title="Save current geometry in browser">★ Save</button>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="eOptReadoutMain" style="font-size:0.74rem;">Best F/B: — · SWR: —</span>
+              <span class="readout-secondary" id="eOptReadoutGen" style="font-size:0.72rem;">Gen 0 (0 evals)</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="eCanvasOpt"></canvas></div>
+            <div class="saved-geom-wrap" id="eSavedList">
+              <div style="font-size:0.69rem;color:var(--text-muted);text-align:center;padding:2px 0;">No saved geometries yet — click ★ Save to store in browser</div>
+            </div>
+          </div>
+
+          <!-- Panel 7 (Toggleable): 4nec2 Code Box -->
           <div class="plot-card hidden-panel" id="ePanelNec">
             <div class="card-top-bar">
               <div class="title-inline">
@@ -2376,7 +2429,7 @@
           <div class="plot-card" id="mPanelOpt">
             <div class="card-top-bar">
               <div class="title-inline">
-                <span class="plot-title">CMA-ES Optimizer (Max F/B)</span>
+                <span class="plot-title">CMA-ES Optimizer</span>
                 <span class="plot-subtitle" id="mOptSub">Idle · Starts from current sliders</span>
               </div>
               <div class="card-right-head">
@@ -2384,6 +2437,10 @@
               </div>
             </div>
             <div class="opt-controls-bar">
+              <select id="mOptTarget" class="layout-select" style="padding:2px 5px;font-size:0.7rem;" title="Optimization target">
+                <option value="fb" selected>Max F/B</option>
+                <option value="gain">Max Gain</option>
+              </select>
               <label class="opt-swr-label" title="Maximum allowed VSWR constraint">
                 SWR &lt;
                 <input type="number" id="mOptSwrMax" class="opt-swr-input" min="1.02" max="5.0" step="0.05" value="1.10" />
@@ -6476,22 +6533,29 @@
           ePanelPat: true,
           ePanelSwr: true,
           ePanelSmith: true,
+          ePanelOpt: true,
           ePanelNec: false,
         },
       };
 
+      // Live WASM override (used for exact 1 mm CMA-ES optima or loaded saved geometries)
+      let eWasmOverride = null; // { l1, l2, d, store }
+
       function getActiveStoreAndIdx() {
         const passiveOn = eState.passiveEnabled || !soloStore;
+        if (passiveOn && eWasmOverride) {
+          return { store: eWasmOverride.store, idx: 0, passiveOn: true, isWasm: true };
+        }
         if (!passiveOn && soloStore) {
-          return { store: soloStore, idx: eState.i1, passiveOn: false };
+          return { store: soloStore, idx: eState.i1, passiveOn: false, isWasm: false };
         }
         if (!isChunked) {
-          return { store: legacyStore, idx: (eState.i1 * nL2 + eState.i2) * nD + eState.id, passiveOn: true };
+          return { store: legacyStore, idx: (eState.i1 * nL2 + eState.i2) * nD + eState.id, passiveOn: true, isWasm: false };
         }
         const l1Mm = l1Arr[eState.i1];
         const ch = getCachedChunk(l1Mm);
-        if (!ch) return { store: null, idx: 0, passiveOn: true };
-        return { store: ch, idx: eState.i2 * nD + eState.id, passiveOn: true };
+        if (!ch) return { store: null, idx: 0, passiveOn: true, isWasm: false };
+        return { store: ch, idx: eState.i2 * nD + eState.id, passiveOn: true, isWasm: false };
       }
 
       function getResInfo(store, e) {
@@ -6596,19 +6660,19 @@
         if (res) eState.fi = findNearestIdx(freqs, res.fRes);
       }
 
-      function setL1(mm) { eState.i1 = findNearestIdx(l1Arr, mm); syncFollowRes(); updateTwoElemAll(); }
-      function setL2(mm) { eState.i2 = findNearestIdx(l2Arr, mm); syncFollowRes(); updateTwoElemAll(); }
-      function setD(mm)  { eState.id = findNearestIdx(dArr, mm);  syncFollowRes(); updateTwoElemAll(); }
+      function setL1(mm) { eWasmOverride = null; eState.i1 = findNearestIdx(l1Arr, mm); syncFollowRes(); updateTwoElemAll(); }
+      function setL2(mm) { eWasmOverride = null; eState.i2 = findNearestIdx(l2Arr, mm); syncFollowRes(); updateTwoElemAll(); }
+      function setD(mm)  { eWasmOverride = null; eState.id = findNearestIdx(dArr, mm);  syncFollowRes(); updateTwoElemAll(); }
       function setF(mhz) { eState.fi = findNearestIdx(freqs, mhz); updateTwoElemAll(); }
 
       // Panel Visibility & Auto-Layout
-      const eRightIds = ["ePanelImp", "ePanelPat", "ePanelCurr", "ePanelSwr", "ePanelSmith", "ePanelNec"];
+      const eRightIds = ["ePanelImp", "ePanelPat", "ePanelCurr", "ePanelSwr", "ePanelSmith", "ePanelOpt", "ePanelNec"];
       const ePlotsStage = document.getElementById("ePlotsStage");
       const eEmptyStage = document.getElementById("eEmptyStage");
       const eGeomCard = document.getElementById("ePanelGeom");
       const eLayoutClasses = [
         "layout-single", "layout-two-cols", "layout-bento-bottom",
-        "layout-three-cols", "layout-two-4", "layout-two-5", "layout-two-6", "layout-stack", "hidden-panel"
+        "layout-three-cols", "layout-two-4", "layout-two-5", "layout-two-6", "layout-two-7", "layout-stack", "hidden-panel"
       ];
 
       function applyTwoElemVisibility() {
@@ -6668,8 +6732,19 @@
                   el.style.gridRow = String(slots[k][1]);
                 });
               }
-            } else {
+            } else if (n === 6) {
               ePlotsStage.classList.add("layout-two-6");
+              const def6 = ["ePanelImp", "ePanelSwr", "ePanelCurr", "ePanelSmith", "ePanelPat", "ePanelOpt"];
+              if (!def6.every((id) => eState.visible[id])) {
+                const slots = [[1, 1], [1, 2], [2, 1], [2, 2], [3, 1], [3, 2]];
+                active.forEach((id, k) => {
+                  const el = document.getElementById(id);
+                  el.style.gridColumn = String(slots[k][0]);
+                  el.style.gridRow = String(slots[k][1]);
+                });
+              }
+            } else {
+              ePlotsStage.classList.add("layout-two-7");
             }
           }
         }
@@ -7393,15 +7468,17 @@
 
       function updateTwoElemAll() {
         const i1 = eState.i1, i2 = eState.i2, id = eState.id, fi = eState.fi;
-        const l1 = l1Arr[i1], l2 = l2Arr[i2], d = dArr[id], f = freqs[fi];
+        const { store, idx: e, passiveOn, isWasm } = getActiveStoreAndIdx();
+        const l1 = isWasm ? eWasmOverride.l1 : l1Arr[i1];
+        const l2 = isWasm ? eWasmOverride.l2 : l2Arr[i2];
+        const d  = isWasm ? eWasmOverride.d  : dArr[id];
+        const f = freqs[fi];
         const lamMm = 299792.458 / f;
 
         l1Slider.value = l1; l1Input.value = l1;
         l2Slider.value = l2; l2Input.value = l2;
         dSlider.value = d;   dInput.value = d;
         fSlider.value = f;   fInput.value = f;
-
-        const { store, idx: e, passiveOn } = getActiveStoreAndIdx();
 
         document.getElementById("eL2Panel").classList.toggle("panel-disabled", !passiveOn);
         document.getElementById("eDPanel").classList.toggle("panel-disabled", !passiveOn);
@@ -7606,6 +7683,284 @@
         if (eState.visible.ePanelSmith) {
           drawTwoElemSmith(document.getElementById("eCanvasSmith"), store, e, passiveOn, resInfo, swrInfo);
         }
+        if (eState.visible.ePanelOpt) {
+          drawTwoElemConvergence(document.getElementById("eCanvasOpt"));
+        }
+      }
+
+      // =====================================================================
+      // TAB 3: CMA-ES OPTIMIZER (3D: L1, L2, D via nec2-wasm) & SAVED GEOMS
+      // =====================================================================
+      const eOptUI = {
+        running: false,
+        paused: false,
+        objective: "fb",
+        swrMax: 1.1,
+        history: [],
+        best: null,
+        evals: 0,
+        lastVisualMs: 0,
+      };
+      const E_SAVED_KEY = "e26byk_two_elem_saved_v1";
+      let eSavedGeoms = [];
+      try { const raw = localStorage.getItem(E_SAVED_KEY); if (raw) eSavedGeoms = JSON.parse(raw) || []; } catch (_) {}
+
+      function persistTwoElemSaved() {
+        try { localStorage.setItem(E_SAVED_KEY, JSON.stringify(eSavedGeoms)); } catch (_) {}
+      }
+
+      function renderTwoElemSavedList() {
+        const box = document.getElementById("eSavedList");
+        if (!eSavedGeoms.length) {
+          box.innerHTML = `<div style="font-size:0.69rem;color:var(--text-muted);text-align:center;padding:2px 0;">No saved geometries yet — click ★ Save to store in browser</div>`;
+          return;
+        }
+        box.innerHTML = eSavedGeoms.map((g, i) => `
+          <div class="saved-geom-item">
+            <span class="saved-geom-meta" title="L1=${g.l1} L2=${g.l2} D=${g.d} @ ${g.f} MHz">
+              <strong>#${eSavedGeoms.length - i}</strong> L₁:${g.l1} L₂:${g.l2} D:${g.d} ·
+              <span style="color:var(--ok)">F/B ${g.fb} dB</span> ·
+              <span style="color:var(--min-color)">SWR ${g.swr}</span>
+            </span>
+            <span class="saved-geom-actions">
+              <button class="step-btn" data-eload="${i}" type="button" title="Load geometry">Load</button>
+              <button class="step-btn" data-edel="${i}" type="button" title="Remove">✕</button>
+            </span>
+          </div>
+        `).join("");
+        box.querySelectorAll("[data-eload]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const g = eSavedGeoms[parseInt(btn.dataset.eload, 10)];
+            if (!g) return;
+            if (eOptUI.running) pauseTwoElemOpt();
+            eState.fi = findNearestIdx(freqs, g.f || 145);
+            eState.passiveEnabled = g.passive !== false;
+            eState.i1 = findNearestIdx(l1Arr, g.l1);
+            eState.i2 = findNearestIdx(l2Arr, g.l2);
+            eState.id = findNearestIdx(dArr, g.d);
+            // If exact 1 mm geometry isn't on the LUT grid, solve it live via WASM!
+            if (eState.passiveEnabled && (l1Arr[eState.i1] !== g.l1 || l2Arr[eState.i2] !== g.l2 || dArr[eState.id] !== g.d)) {
+              const w = initTwoElemWorker();
+              w.postMessage({ type: "solve_two_elem", l1Mm: g.l1, l2Mm: g.l2, dMm: g.d });
+            } else {
+              eWasmOverride = null;
+              updateTwoElemAll();
+            }
+          });
+        });
+        box.querySelectorAll("[data-edel]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            eSavedGeoms.splice(parseInt(btn.dataset.edel, 10), 1);
+            persistTwoElemSaved();
+            renderTwoElemSavedList();
+          });
+        });
+      }
+
+      function saveTwoElemGeometry() {
+        const { store, idx: e, passiveOn, isWasm } = getActiveStoreAndIdx();
+        const l1 = isWasm ? eWasmOverride.l1 : l1Arr[eState.i1];
+        const l2 = isWasm ? eWasmOverride.l2 : l2Arr[eState.i2];
+        const d  = isWasm ? eWasmOverride.d  : dArr[eState.id];
+        let fb = "—", swr = "—";
+        if (store) {
+          const pm = getPatternMetrics(store, e, eState.fi);
+          fb = pm.fbDb.toFixed(1);
+          const s = store.SWR[fIdx3(e, eState.fi)];
+          swr = s >= 99 ? ">99" : s.toFixed(2);
+        }
+        eSavedGeoms.unshift({ l1, l2, d, f: freqs[eState.fi], passive: passiveOn, fb, swr, ts: Date.now() });
+        if (eSavedGeoms.length > 30) eSavedGeoms.pop();
+        persistTwoElemSaved();
+        renderTwoElemSavedList();
+        const hdrBtn = document.getElementById("eBtnSaveGeomHeader");
+        hdrBtn.textContent = "✓ Saved!";
+        setTimeout(() => { hdrBtn.textContent = "★ Save Geometry"; }, 1200);
+      }
+
+      function drawTwoElemConvergence(canvas) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { left: 40, right: 38, top: 8, bottom: 20 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
+
+        ctx.fillStyle = "#0d1428"; ctx.fillRect(pad.left, pad.top, pw, ph);
+        const hist = eOptUI.history;
+        if (!hist.length) {
+          ctx.fillStyle = "#64748b"; ctx.font = "11px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("Click ▶ Start to run CMA-ES from current geometry", pad.left + pw / 2, pad.top + ph / 2);
+          ctx.strokeStyle = "#27355c"; ctx.strokeRect(pad.left, pad.top, pw, ph);
+          return;
+        }
+
+        const nG = Math.max(10, hist.length);
+        const isGain = eOptUI.objective === "gain";
+        let maxMetric = isGain ? 8 : 15;
+        for (const pt of hist) maxMetric = Math.max(maxMetric, pt.bestMetric, pt.genBestMetric);
+        const topVal = isGain ? Math.ceil((maxMetric + 1) / 2) * 2 : Math.ceil((maxMetric + 2) / 5) * 5;
+        const swrTop = Math.max(2.5, eOptUI.swrMax + 1.0);
+        const xToPx = (g) => pad.left + ((g - 1) / Math.max(1, nG - 1)) * pw;
+        const mToPx = (v) => pad.top + (1 - Math.max(0, Math.min(topVal, v)) / topVal) * ph;
+        const swrToPx = (s) => pad.top + (1 - (Math.max(1, Math.min(swrTop, s)) - 1) / (swrTop - 1)) * ph;
+
+        const mStep = niceStep(topVal, 4);
+        ctx.font = "9.5px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        for (let v = 0; v <= topVal + 1e-6; v += mStep) {
+          const py = mToPx(v);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+          ctx.fillStyle = "#34d399"; ctx.fillText(Math.round(v) + (isGain ? "dBi" : "dB"), pad.left - 4, py);
+        }
+        ctx.textAlign = "left";
+        for (const s of [1.0, 1.5, 2.0, swrTop]) {
+          if (s <= swrTop + 1e-6) { ctx.fillStyle = "#f9a8d4"; ctx.fillText(s.toFixed(1), pad.left + pw + 4, swrToPx(s)); }
+        }
+        const xStep = Math.max(1, Math.round(niceStep(nG, 5)));
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        for (let g = 1; g <= nG; g += xStep) { ctx.fillStyle = "#8fa1c7"; ctx.fillText("G" + g, xToPx(g), pad.top + ph + 4); }
+
+        ctx.save(); ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+        const yLim = swrToPx(eOptUI.swrMax);
+        ctx.strokeStyle = "rgba(251,191,36,0.55)"; ctx.lineWidth = 1.1; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(pad.left, yLim); ctx.lineTo(pad.left + pw, yLim); ctx.stroke(); ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(56,189,248,0.35)";
+        for (const pt of hist) { ctx.beginPath(); ctx.arc(xToPx(pt.gen), mToPx(pt.genBestMetric), 2.0, 0, Math.PI * 2); ctx.fill(); }
+
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2; ctx.beginPath();
+        hist.forEach((pt, k) => { const px = xToPx(pt.gen), py = mToPx(pt.bestMetric); if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1.7; ctx.setLineDash([4, 3]); ctx.beginPath();
+        hist.forEach((pt, k) => { const px = xToPx(pt.gen), py = swrToPx(pt.bestSwr); if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+        ctx.strokeStyle = "#27355c"; ctx.lineWidth = 1; ctx.strokeRect(pad.left, pad.top, pw, ph);
+      }
+
+      let eWorker = null;
+      function syncTwoElemOptBtns() {
+        const sBtn = document.getElementById("eOptStartBtn");
+        const pBtn = document.getElementById("eOptPauseBtn");
+        sBtn.disabled = eOptUI.running;
+        pBtn.disabled = !eOptUI.running;
+        sBtn.textContent = eOptUI.paused ? "▶ Resume" : "▶ Start";
+        sBtn.classList.toggle("active", !eOptUI.running);
+        pBtn.classList.toggle("active", eOptUI.running);
+      }
+
+      function initTwoElemWorker() {
+        if (eWorker) return eWorker;
+        eWorker = new Worker("./wasm/moxon_worker.js?v=cmaes4", { type: "module" });
+        eWorker.onmessage = (ev) => {
+          const msg = ev.data;
+          if (msg.type === "opt_error") {
+            eOptUI.running = false; syncTwoElemOptBtns();
+            document.getElementById("eOptSub").textContent = "Error: " + msg.message;
+            return;
+          }
+          if (msg.type === "opt_progress") {
+            eOptUI.evals = msg.evals;
+            if (msg.best) eOptUI.best = msg.best;
+            const isGain = eOptUI.objective === "gain";
+            const bestM = msg.best ? (isGain ? msg.best.maxGain : msg.best.fbDb) : 0;
+            const genM = isGain ? (msg.genBestGain ?? 0) : (msg.genBestFb ?? 0);
+            eOptUI.history.push({ gen: msg.gen, bestMetric: bestM, bestSwr: msg.best ? msg.best.swr : 99, genBestMetric: genM });
+            document.getElementById("eOptSub").textContent = `Running (${isGain ? "Max Gain" : "Max F/B"}) · σ=${msg.sigma.toFixed(3)}`;
+            if (eOptUI.best) {
+              const [bl1, bl2, bd] = eOptUI.best.params;
+              const swrOk = eOptUI.best.swr <= eOptUI.swrMax;
+              const metricHtml = isGain
+                ? `Best Gain: ${eOptUI.best.maxGain.toFixed(2)} dBi (F/B ${eOptUI.best.fbDb.toFixed(1)})`
+                : `Best F/B: ${eOptUI.best.fbDb.toFixed(2)} dB (G ${eOptUI.best.maxGain.toFixed(1)})`;
+              document.getElementById("eOptReadoutMain").innerHTML =
+                `<span style="color:var(--ok)">${metricHtml}</span> · ` +
+                `<span style="color:${swrOk ? "var(--ok)" : "var(--warn)"}">SWR: ${eOptUI.best.swr.toFixed(3)}</span>`;
+              document.getElementById("eOptReadoutGen").textContent = `Gen ${msg.gen} (${msg.evals} evals)`;
+              const now = performance.now();
+              if (msg.improved && now - eOptUI.lastVisualMs > 260) {
+                eOptUI.lastVisualMs = now;
+                eWorker.postMessage({ type: "solve_two_elem", l1Mm: bl1, l2Mm: bl2, dMm: bd });
+              }
+            }
+            if (eState.visible.ePanelOpt) drawTwoElemConvergence(document.getElementById("eCanvasOpt"));
+            return;
+          }
+          if (msg.type === "opt_paused") {
+            eOptUI.running = false; eOptUI.paused = true; syncTwoElemOptBtns();
+            document.getElementById("eOptSub").textContent = `Paused at Gen ${eOptUI.history.length}`;
+            if (eOptUI.best) {
+              const [bl1, bl2, bd] = eOptUI.best.params;
+              eWorker.postMessage({ type: "solve_two_elem", l1Mm: bl1, l2Mm: bl2, dMm: bd });
+            }
+            return;
+          }
+          if (msg.type === "opt_reset_done") {
+            eOptUI.running = false; eOptUI.paused = false; eOptUI.history = []; eOptUI.best = null; eOptUI.evals = 0;
+            syncTwoElemOptBtns();
+            document.getElementById("eOptSub").textContent = "Idle · Starts from current sliders";
+            document.getElementById("eOptReadoutMain").textContent = "Best F/B: — · SWR: —";
+            document.getElementById("eOptReadoutGen").textContent = "Gen 0 (0 evals)";
+            if (eState.visible.ePanelOpt) drawTwoElemConvergence(document.getElementById("eCanvasOpt"));
+            return;
+          }
+          if (msg.type === "two_elem_result" && msg.valid) {
+            const SWR = new Float32Array(nF);
+            for (let k = 0; k < nF; k++) {
+              const r = msg.R[k], x = msg.X[k];
+              const g = Math.hypot(r - Z0, x) / Math.max(1e-9, Math.hypot(r + Z0, x));
+              SWR[k] = g >= 0.998 ? 999 : (1 + g) / (1 - g);
+            }
+            eWasmOverride = {
+              l1: msg.l1Mm, l2: msg.l2Mm, d: msg.dMm,
+              store: { count: 1, R: msg.R, X: msg.X, SWR, I1M: msg.I1M, I1P: msg.I1P, I2M: msg.I2M, I2P: msg.I2P, PAT: msg.PAT, FRES: [null], RRES: [null], NEC: [msg.deck] },
+            };
+            eState.i1 = findNearestIdx(l1Arr, msg.l1Mm);
+            eState.i2 = findNearestIdx(l2Arr, msg.l2Mm);
+            eState.id = findNearestIdx(dArr, msg.dMm);
+            eState.passiveEnabled = true;
+            updateTwoElemAll();
+          }
+        };
+        return eWorker;
+      }
+
+      function startTwoElemOpt() {
+        const swrVal = parseFloat(document.getElementById("eOptSwrMax").value);
+        eOptUI.swrMax = Number.isFinite(swrVal) ? Math.max(1.02, Math.min(5.0, swrVal)) : 1.1;
+        document.getElementById("eOptSwrMax").value = eOptUI.swrMax.toFixed(2);
+        const targetObj = document.getElementById("eOptTarget").value || "fb";
+        const objChanged = targetObj !== eOptUI.objective;
+        eOptUI.objective = targetObj;
+        const fresh = !eOptUI.paused || objChanged;
+        if (fresh) { eOptUI.history = []; eOptUI.best = null; eOptUI.evals = 0; }
+        eState.passiveEnabled = true;
+        eOptUI.running = true; eOptUI.paused = false;
+        syncTwoElemOptBtns();
+        const curL1 = eWasmOverride ? eWasmOverride.l1 : l1Arr[eState.i1];
+        const curL2 = eWasmOverride ? eWasmOverride.l2 : l2Arr[eState.i2];
+        const curD  = eWasmOverride ? eWasmOverride.d  : dArr[eState.id];
+        document.getElementById("eOptSub").textContent = `Starting ${targetObj === "gain" ? "Max Gain" : "Max F/B"} @ ${freqs[eState.fi]} MHz…`;
+        initTwoElemWorker().postMessage({
+          type: "opt_start",
+          mode: "two_elem",
+          objective: targetObj,
+          fresh,
+          startVec: [curL1, curL2, curD],
+          freqMhz: freqs[eState.fi],
+          swrMax: eOptUI.swrMax,
+        });
+      }
+      function pauseTwoElemOpt() { if (eWorker) eWorker.postMessage({ type: "opt_pause" }); }
+      function resetTwoElemOpt() {
+        if (eWorker) eWorker.postMessage({ type: "opt_reset" });
+        else {
+          eOptUI.running = false; eOptUI.paused = false; eOptUI.history = []; eOptUI.best = null; eOptUI.evals = 0;
+          syncTwoElemOptBtns();
+          if (eState.visible.ePanelOpt) drawTwoElemConvergence(document.getElementById("eCanvasOpt"));
+        }
       }
 
       // Wire Controls
@@ -7734,9 +8089,17 @@
         applyTwoElemVisibility();
       });
       document.getElementById("eBtnRestoreDefault").addEventListener("click", () => {
-        eState.visible = { ePanelGeom: true, ePanelImp: true, ePanelCurr: true, ePanelPat: true, ePanelSwr: true, ePanelSmith: true, ePanelNec: false };
+        eState.visible = { ePanelGeom: true, ePanelImp: true, ePanelCurr: true, ePanelPat: true, ePanelSwr: true, ePanelSmith: true, ePanelOpt: true, ePanelNec: false };
         applyTwoElemVisibility();
       });
+
+      // Wire Tab 3 CMA-ES Optimizer & Save Geometry buttons
+      document.getElementById("eOptStartBtn").addEventListener("click", startTwoElemOpt);
+      document.getElementById("eOptPauseBtn").addEventListener("click", pauseTwoElemOpt);
+      document.getElementById("eOptResetBtn").addEventListener("click", resetTwoElemOpt);
+      document.getElementById("eOptSaveBtn").addEventListener("click", saveTwoElemGeometry);
+      document.getElementById("eBtnSaveGeomHeader").addEventListener("click", saveTwoElemGeometry);
+      renderTwoElemSavedList();
 
       // Copy & Save NEC
       const btnCopy = document.getElementById("eBtnCopyNec");
@@ -7897,8 +8260,9 @@
       const optUI = {
         running: false,
         paused: false,
+        objective: "fb",
         swrMax: 1.1,
-        history: [], // [{ gen, bestFb, bestSwr, genBestFb }]
+        history: [], // [{ gen, bestMetric, bestSwr, genBestMetric }]
         best: null,
         evals: 0,
         lastVisualMs: 0,
@@ -7995,7 +8359,7 @@
 
       function initWorker() {
         if (worker) return worker;
-        worker = new Worker("./wasm/moxon_worker.js?v=cmaes2", { type: "module" });
+        worker = new Worker("./wasm/moxon_worker.js?v=cmaes4", { type: "module" });
         worker.onmessage = (ev) => {
           const msg = ev.data;
 
@@ -8012,20 +8376,25 @@
           if (msg.type === "opt_progress") {
             optUI.evals = msg.evals;
             if (msg.best) optUI.best = msg.best;
+            const isGain = optUI.objective === "gain";
+            const bestM = msg.best ? (isGain ? msg.best.maxGain : msg.best.fbDb) : 0;
+            const genM = isGain ? (msg.genBestGain ?? 0) : (msg.genBestFb ?? 0);
             optUI.history.push({
               gen: msg.gen,
-              bestFb: msg.best ? msg.best.fbDb : 0,
+              bestMetric: bestM,
               bestSwr: msg.best ? msg.best.swr : 99,
-              genBestFb: msg.genBestFb,
+              genBestMetric: genM,
             });
-            document.getElementById("mOptSub").textContent = `Running · σ=${msg.sigma.toFixed(3)} · f=${mState.fMhz} MHz`;
+            document.getElementById("mOptSub").textContent = `Running (${isGain ? "Max Gain" : "Max F/B"}) · σ=${msg.sigma.toFixed(3)}`;
             if (optUI.best) {
               const [bl1, bl2, bd, bg] = optUI.best.params;
               const swrOk = optUI.best.swr <= optUI.swrMax;
+              const metricHtml = isGain
+                ? `Best Gain: ${optUI.best.maxGain.toFixed(2)} dBi (F/B ${optUI.best.fbDb.toFixed(1)})`
+                : `Best F/B: ${optUI.best.fbDb.toFixed(2)} dB (G ${optUI.best.maxGain.toFixed(1)})`;
               document.getElementById("mOptReadoutMain").innerHTML =
-                `<span style="color:var(--ok)">Best F/B: ${optUI.best.fbDb.toFixed(2)} dB</span> · ` +
-                `<span style="color:${swrOk ? "var(--ok)" : "var(--warn)"}">SWR: ${optUI.best.swr.toFixed(3)}:1</span> ` +
-                `<span style="color:var(--text-muted);font-weight:500;">(${bl1}/${bl2}/${bd}/${bg})</span>`;
+                `<span style="color:var(--ok)">${metricHtml}</span> · ` +
+                `<span style="color:${swrOk ? "var(--ok)" : "var(--warn)"}">SWR: ${optUI.best.swr.toFixed(3)}</span>`;
               document.getElementById("mOptReadoutGen").textContent = `Gen ${msg.gen} (${msg.evals} evals)`;
 
               const now = performance.now();
@@ -8149,7 +8518,10 @@
         const swrVal = parseFloat(document.getElementById("mOptSwrMax").value);
         optUI.swrMax = Number.isFinite(swrVal) ? Math.max(1.02, Math.min(5.0, swrVal)) : 1.1;
         document.getElementById("mOptSwrMax").value = optUI.swrMax.toFixed(2);
-        const fresh = !optUI.paused;
+        const targetObj = document.getElementById("mOptTarget").value || "fb";
+        const objChanged = targetObj !== optUI.objective;
+        optUI.objective = targetObj;
+        const fresh = !optUI.paused || objChanged;
         if (fresh) {
           optUI.history = [];
           optUI.best = null;
@@ -8159,10 +8531,12 @@
         optUI.running = true;
         optUI.paused = false;
         syncOptButtons();
-        document.getElementById("mOptSub").textContent = `Starting CMA-ES @ ${mState.fMhz} MHz…`;
+        document.getElementById("mOptSub").textContent = `Starting ${targetObj === "gain" ? "Max Gain" : "Max F/B"} @ ${mState.fMhz} MHz…`;
         const w = initWorker();
         w.postMessage({
           type: "opt_start",
+          mode: "moxon",
+          objective: targetObj,
           fresh,
           startVec: [mState.l1, mState.l2, mState.d, mState.g],
           freqMhz: mState.fMhz,
@@ -8741,24 +9115,25 @@
         }
 
         const nG = Math.max(10, hist.length);
-        let maxFb = 20;
-        for (const pt of hist) maxFb = Math.max(maxFb, pt.bestFb, pt.genBestFb);
-        const fbTop = Math.ceil((maxFb + 2) / 5) * 5;
+        const isGain = optUI.objective === "gain";
+        let maxMetric = isGain ? 8 : 20;
+        for (const pt of hist) maxMetric = Math.max(maxMetric, pt.bestMetric, pt.genBestMetric);
+        const topVal = isGain ? Math.ceil((maxMetric + 1) / 2) * 2 : Math.ceil((maxMetric + 2) / 5) * 5;
         const swrTop = Math.max(2.5, optUI.swrMax + 1.0);
 
         const xToPx = (g) => pad.left + ((g - 1) / Math.max(1, nG - 1)) * pw;
-        const fbToPx = (fb) => pad.top + (1 - Math.max(0, Math.min(fbTop, fb)) / fbTop) * ph;
+        const mToPx = (v) => pad.top + (1 - Math.max(0, Math.min(topVal, v)) / topVal) * ph;
         const swrToPx = (s) => pad.top + (1 - (Math.max(1, Math.min(swrTop, s)) - 1) / (swrTop - 1)) * ph;
 
-        // Left Y ticks (F/B dB)
-        const fbStep = niceStep(fbTop, 4);
+        // Left Y ticks (F/B dB or Gain dBi)
+        const mStep = niceStep(topVal, 4);
         ctx.font = "9.5px -apple-system, Segoe UI, sans-serif";
         ctx.textAlign = "right"; ctx.textBaseline = "middle";
-        for (let fb = 0; fb <= fbTop + 1e-6; fb += fbStep) {
-          const py = fbToPx(fb);
+        for (let v = 0; v <= topVal + 1e-6; v += mStep) {
+          const py = mToPx(v);
           ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
-          ctx.fillStyle = "#34d399"; ctx.fillText(Math.round(fb) + "dB", pad.left - 4, py);
+          ctx.fillStyle = "#34d399"; ctx.fillText(Math.round(v) + (isGain ? "dBi" : "dB"), pad.left - 4, py);
         }
 
         // Right Y ticks (SWR)
@@ -8786,17 +9161,17 @@
         ctx.beginPath(); ctx.moveTo(pad.left, yLim); ctx.lineTo(pad.left + pw, yLim); ctx.stroke();
         ctx.setLineDash([]);
 
-        // Per-generation best F/B faint dots
+        // Per-generation best metric faint dots
         ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
         for (const pt of hist) {
-          ctx.beginPath(); ctx.arc(xToPx(pt.gen), fbToPx(pt.genBestFb), 2.0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(xToPx(pt.gen), mToPx(pt.genBestMetric), 2.0, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Best F/B curve (solid bright green)
+        // Best metric curve (solid bright green)
         ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.2;
         ctx.beginPath();
         hist.forEach((pt, k) => {
-          const px = xToPx(pt.gen), py = fbToPx(pt.bestFb);
+          const px = xToPx(pt.gen), py = mToPx(pt.bestMetric);
           if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         });
         ctx.stroke();

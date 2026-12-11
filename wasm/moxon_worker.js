@@ -119,8 +119,68 @@ function buildMoxonDeck(l1Mm, l2Mm, dMm, gMm, passiveOn, geom, singleFreqMhz = n
   return { deck: lines.join("\n"), drivenCenterIdx, passiveCenterIdx, nA, nB1, nB2 };
 }
 
+function buildTwoElemDeck(l1Mm, l2Mm, dMm, singleFreqMhz = null) {
+  const nSeg = 21;
+  const feedSeg = 11;
+  const halfL1 = (l1Mm / 2) * 1e-3;
+  const halfL2 = (l2Mm / 2) * 1e-3;
+  const dM = dMm * 1e-3;
+  const frLine = singleFreqMhz !== null
+    ? `FR 0 1 0 0 ${singleFreqMhz.toFixed(4)} 0`
+    : `FR 0 ${NUM_FREQS} 0 0 ${F_START.toFixed(2)} ${F_STEP.toFixed(2)}`;
+  const rpLine = singleFreqMhz !== null
+    ? `RP 0 1 2 1000 90.0 0.0 0.0 180.0`
+    : `RP 0 1 ${NUM_PHIS} 1000 90.0 0.0 0.0 ${PHI_STEP.toFixed(1)}`;
+  const lines = [
+    "CM E26BYK 145 MHz 2-Element Parasitic Dipole (Driven + Passive) - Free Space",
+    "CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)",
+    `CM Driven L1 = ${l1Mm} mm (X=0) | Passive L2 = ${l2Mm} mm (X=${dMm} mm) | Spacing D = ${dMm} mm`,
+    "CE",
+    `GW 1 ${nSeg} 0 0 ${(-halfL1).toFixed(7)} 0 0 ${halfL1.toFixed(7)} ${TUBE_RAD_M.toFixed(7)}`,
+    `GW 2 ${nSeg} ${dM.toFixed(7)} 0 ${(-halfL2).toFixed(7)} ${dM.toFixed(7)} 0 ${halfL2.toFixed(7)} ${TUBE_RAD_M.toFixed(7)}`,
+    "GE 0",
+    "GN -1",
+    `LD 5 0 0 0 ${AL_COND}`,
+    "EK",
+    `EX 0 1 ${feedSeg} 0 1 0`,
+    frLine,
+    rpLine,
+    "EN",
+  ];
+  return { deck: lines.join("\n"), drivenCenterIdx: feedSeg - 1, passiveCenterIdx: nSeg + (feedSeg - 1) };
+}
+
+function scoreObjective(fbDb, maxGain, swr, swrMax, objective) {
+  const excess = Math.max(0, swr - swrMax);
+  if (objective === "gain") {
+    const penalty = excess > 0 ? (18.0 * excess + 60.0 * excess * excess + 3.0) : 0.0;
+    return maxGain - penalty;
+  }
+  const penalty = excess > 0 ? (45.0 * excess + 120.0 * excess * excess + 8.0) : 0.0;
+  const gainPen = maxGain < 2.5 ? (2.5 - maxGain) * 15.0 : 0.0;
+  return fbDb - penalty - gainPen;
+}
+
+function evaluateTwoElemCandidate(l1Mm, l2Mm, dMm, freqMhz, swrMax, objective = "fb") {
+  const { deck } = buildTwoElemDeck(l1Mm, l2Mm, dMm, freqMhz);
+  const out = run(deck);
+  if (out.error || !out.jobs || !out.jobs.length || !out.jobs[0].solutions.length) {
+    return { valid: false, fitness: -1e6, fbDb: 0, swr: 999, r: 0, x: 0, maxGain: -40 };
+  }
+  const sol = out.jobs[0].solutions[0];
+  const [r, x] = sol.sources[0].impedance;
+  const swr = computeSwr(r, x);
+  const pat = sol.patterns[0] ? sol.patterns[0].gainTotal : [-40, -40];
+  const g0 = Math.max(-40, pat[0] ?? -40);
+  const g180 = Math.max(-40, pat[1] ?? -40);
+  const fbDb = Math.abs(g0 - g180);
+  const maxGain = Math.max(g0, g180);
+  const fitness = scoreObjective(fbDb, maxGain, swr, swrMax, objective);
+  return { valid: true, fitness, fbDb, swr, r, x, maxGain, g0, g180 };
+}
+
 // Fast single-frequency evaluation for CMA-ES (~2 ms per candidate!)
-function evaluateCandidate(l1Mm, l2Mm, dMm, gMm, freqMhz, swrMax) {
+function evaluateCandidate(l1Mm, l2Mm, dMm, gMm, freqMhz, swrMax, objective = "fb") {
   const geom = solveMoxonGeometry(l1Mm, l2Mm, dMm, gMm);
   if (!geom.valid) {
     return { valid: false, fitness: -1e6, fbDb: 0, swr: 999, r: 0, x: 0, maxGain: -40 };
@@ -138,12 +198,7 @@ function evaluateCandidate(l1Mm, l2Mm, dMm, gMm, freqMhz, swrMax) {
   const g180 = Math.max(-40, pat[1] ?? -40);
   const fbDb = Math.abs(g0 - g180);
   const maxGain = Math.max(g0, g180);
-
-  const excess = Math.max(0, swr - swrMax);
-  const penalty = excess > 0 ? (45.0 * excess + 120.0 * excess * excess + 8.0) : 0.0;
-  // Require reasonable forward gain (>= 2.0 dBi) so optimizer doesn't chase a deep null with tiny gain
-  const gainPen = maxGain < 2.5 ? (2.5 - maxGain) * 15.0 : 0.0;
-  const fitness = fbDb - penalty - gainPen;
+  const fitness = scoreObjective(fbDb, maxGain, swr, swrMax, objective);
 
   return { valid: true, fitness, fbDb, swr, r, x, maxGain, g0, g180, geom };
 }
@@ -202,12 +257,18 @@ const BOUNDS = [
   [2, 100],     // G  (mm)
 ];
 
-function toNorm(vec) {
-  return vec.map((v, i) => (v - BOUNDS[i][0]) / (BOUNDS[i][1] - BOUNDS[i][0]));
+function toNorm(vec, bounds = BOUNDS) {
+  return vec.map((v, i) => (v - bounds[i][0]) / (bounds[i][1] - bounds[i][0]));
 }
 
-function fromNormFeasible(u) {
-  // Clamp normalized u to [0, 1], round to buildable 1 mm resolution, and clamp D into feasible Moxon range
+function fromNormFeasible(u, mode = "moxon") {
+  if (mode === "two_elem") {
+    const l1 = Math.round(BOUNDS[0][0] + Math.max(0, Math.min(1, u[0])) * (BOUNDS[0][1] - BOUNDS[0][0]));
+    const l2 = Math.round(BOUNDS[1][0] + Math.max(0, Math.min(1, u[1])) * (BOUNDS[1][1] - BOUNDS[1][0]));
+    const d  = Math.round(BOUNDS[2][0] + Math.max(0, Math.min(1, u[2])) * (BOUNDS[2][1] - BOUNDS[2][0]));
+    return [l1, l2, d];
+  }
+  // Moxon: clamp normalized u to [0, 1], round to buildable 1 mm resolution, and clamp D into feasible Moxon range
   const l1 = Math.round(BOUNDS[0][0] + Math.max(0, Math.min(1, u[0])) * (BOUNDS[0][1] - BOUNDS[0][0]));
   const l2 = Math.round(BOUNDS[1][0] + Math.max(0, Math.min(1, u[1])) * (BOUNDS[1][1] - BOUNDS[1][0]));
   const g  = Math.round(BOUNDS[3][0] + Math.max(0, Math.min(1, u[3])) * (BOUNDS[3][1] - BOUNDS[3][0]));
@@ -220,10 +281,11 @@ function fromNormFeasible(u) {
 
 let optState = null;
 
-function createCmaEsState(startVec, freqMhz, swrMax) {
-  const N = 4;
-  const lambda = 10;
-  const mu = 5;
+function createCmaEsState(startVec, freqMhz, swrMax, mode = "moxon", objective = "fb") {
+  const N = mode === "two_elem" ? 3 : 4;
+  const bounds = mode === "two_elem" ? BOUNDS.slice(0, 3) : BOUNDS;
+  const lambda = mode === "two_elem" ? 8 : 10;
+  const mu = Math.floor(lambda / 2);
   const rawW = Array.from({ length: mu }, (_, i) => Math.log(mu + 0.5) - Math.log(i + 1));
   const sumW = rawW.reduce((a, b) => a + b, 0);
   const weights = rawW.map((w) => w / sumW);
@@ -236,13 +298,13 @@ function createCmaEsState(startVec, freqMhz, swrMax) {
   const damps = 1 + 2 * Math.max(0, Math.sqrt((mueff - 1) / (N + 1)) - 1) + cs;
   const chiN = Math.sqrt(N) * (1 - 1 / (4 * N) + 1 / (21 * N * N));
 
-  const mean = toNorm(startVec);
+  const mean = toNorm(startVec.slice(0, N), bounds);
   const C = Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => (i === j ? 1 : 0)));
   const B = C.map((r) => r.slice());
   const D = Array(N).fill(1);
 
   return {
-    N, lambda, mu, weights, mueff, cc, cs, c1, cmu, damps, chiN,
+    mode, objective, bounds, N, lambda, mu, weights, mueff, cc, cs, c1, cmu, damps, chiN,
     mean,
     sigma: 0.08,
     pc: Array(N).fill(0),
@@ -257,14 +319,20 @@ function createCmaEsState(startVec, freqMhz, swrMax) {
   };
 }
 
+function evalByMode(phys, st) {
+  if (st.mode === "two_elem") {
+    return evaluateTwoElemCandidate(phys[0], phys[1], phys[2], st.freqMhz, st.swrMax, st.objective);
+  }
+  return evaluateCandidate(phys[0], phys[1], phys[2], phys[3], st.freqMhz, st.swrMax, st.objective);
+}
+
 function stepCmaEsGeneration(st) {
-  const { N, lambda, mu, weights, mueff, cc, cs, c1, cmu, damps, chiN } = st;
+  const { mode, bounds, N, lambda, mu, weights, mueff, cc, cs, c1, cmu, damps, chiN } = st;
   const pop = [];
 
-  // Include start point on gen 0 so we never do worse than the user's starting geometry
   if (st.gen === 0) {
-    const startPhys = fromNormFeasible(st.mean);
-    const ev0 = evaluateCandidate(startPhys[0], startPhys[1], startPhys[2], startPhys[3], st.freqMhz, st.swrMax);
+    const startPhys = fromNormFeasible(st.mean, mode);
+    const ev0 = evalByMode(startPhys, st);
     st.evals++;
     if (ev0.valid) {
       st.best = { ...ev0, params: startPhys };
@@ -280,11 +348,10 @@ function stepCmaEsGeneration(st) {
       y[i] = s;
     }
     const u = st.mean.map((mi, i) => Math.max(0, Math.min(1, mi + st.sigma * y[i])));
-    const phys = fromNormFeasible(u);
-    const ev = evaluateCandidate(phys[0], phys[1], phys[2], phys[3], st.freqMhz, st.swrMax);
+    const phys = fromNormFeasible(u, mode);
+    const ev = evalByMode(phys, st);
     st.evals++;
-    // Re-normalize feasible phys back so covariance learns the true feasible manifold
-    const uFeas = toNorm(phys);
+    const uFeas = toNorm(phys, bounds);
     pop.push({ u: uFeas, phys, ev });
   }
 
@@ -358,11 +425,13 @@ function stepCmaEsGeneration(st) {
   st.D = eig.D;
 
   return {
+    objective: st.objective,
     gen: st.gen,
     evals: st.evals,
     sigma: st.sigma,
     improved,
     genBestFb: pop[0].ev.fbDb,
+    genBestGain: pop[0].ev.maxGain,
     genBestSwr: pop[0].ev.swr,
     best: st.best,
   };
@@ -402,14 +471,56 @@ self.onmessage = async (ev) => {
   // CMA-ES Optimizer commands
   if (msg.type === "opt_start") {
     stopOptLoop();
-    if (!optState || msg.fresh) {
-      optState = createCmaEsState(msg.startVec, msg.freqMhz, msg.swrMax);
+    const mode = msg.mode || "moxon";
+    const objective = msg.objective || "fb";
+    if (!optState || msg.fresh || optState.mode !== mode || optState.objective !== objective) {
+      optState = createCmaEsState(msg.startVec, msg.freqMhz, msg.swrMax, mode, objective);
     } else {
       optState.freqMhz = msg.freqMhz;
       optState.swrMax = msg.swrMax;
     }
     optState.running = true;
     runOptLoop();
+    return;
+  }
+  if (msg.type === "solve_two_elem") {
+    try {
+      await ensureInit();
+      const { deck, drivenCenterIdx, passiveCenterIdx } = buildTwoElemDeck(msg.l1Mm, msg.l2Mm, msg.dMm, null);
+      const t0 = performance.now();
+      const out = run(deck);
+      const elapsedMs = performance.now() - t0;
+      if (out.error || !out.jobs || !out.jobs.length) {
+        self.postMessage({ type: "two_elem_result", valid: false, error: out.error || "no solution" });
+        return;
+      }
+      const sols = out.jobs[0].solutions;
+      const nF = sols.length;
+      const R = new Float32Array(nF), X = new Float32Array(nF);
+      const I1M = new Float32Array(nF), I1P = new Float32Array(nF);
+      const I2M = new Float32Array(nF), I2P = new Float32Array(nF);
+      const PAT = new Float32Array(nF * NUM_PHIS);
+      for (let fi = 0; fi < nF; fi++) {
+        const s = sols[fi];
+        const [r, x] = s.sources[0].impedance;
+        R[fi] = r; X[fi] = x;
+        const c1 = s.currents[drivenCenterIdx] || [0, 0];
+        I1M[fi] = Math.hypot(c1[0], c1[1]) * 1000.0;
+        I1P[fi] = (Math.atan2(c1[1], c1[0]) * 180.0) / Math.PI;
+        const c2 = s.currents[passiveCenterIdx] || [0, 0];
+        I2M[fi] = Math.hypot(c2[0], c2[1]) * 1000.0;
+        I2P[fi] = (Math.atan2(c2[1], c2[0]) * 180.0) / Math.PI;
+        const pat = s.patterns[0] ? s.patterns[0].gainTotal : [];
+        const baseP = fi * NUM_PHIS;
+        for (let pi = 0; pi < NUM_PHIS; pi++) PAT[baseP + pi] = Math.max(-40.0, pi < pat.length ? pat[pi] : -40.0);
+      }
+      self.postMessage(
+        { type: "two_elem_result", valid: true, l1Mm: msg.l1Mm, l2Mm: msg.l2Mm, dMm: msg.dMm, deck, elapsedMs, R, X, I1M, I1P, I2M, I2P, PAT },
+        [R.buffer, X.buffer, I1M.buffer, I1P.buffer, I2M.buffer, I2P.buffer, PAT.buffer]
+      );
+    } catch (err) {
+      self.postMessage({ type: "two_elem_result", valid: false, error: String(err) });
+    }
     return;
   }
   if (msg.type === "opt_pause") {
