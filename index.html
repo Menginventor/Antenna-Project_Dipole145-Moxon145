@@ -205,8 +205,15 @@
       flex-shrink: 0;
     }
 
+    .controls-grid-4 {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 1.05fr 0.95fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 1120px) {
-      .controls-grid {
+      .controls-grid, .controls-grid-4 {
         grid-template-columns: 1fr;
       }
     }
@@ -821,15 +828,27 @@
     }
 
     .plots-stage.layout-bent-5 {
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.92fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr) minmax(0, 0.95fr);
       grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
     }
 
     .plots-stage.layout-bent-5 > #bPanelImp { grid-column: 1; grid-row: 1; }
     .plots-stage.layout-bent-5 > #bPanelSwr { grid-column: 1; grid-row: 2; }
-    .plots-stage.layout-bent-5 > #bPanelSmith { grid-column: 2; grid-row: 1; }
-    .plots-stage.layout-bent-5 > #bPanelDiag { grid-column: 2; grid-row: 2; }
+    .plots-stage.layout-bent-5 > #bPanelMap { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-bent-5 > #bPanelSmith { grid-column: 2; grid-row: 2; }
     .plots-stage.layout-bent-5 > #bPanelNec { grid-column: 3; grid-row: 1 / span 2; }
+
+    .plots-stage.layout-bent-6 {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr) minmax(0, 0.95fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .plots-stage.layout-bent-6 > #bPanelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-bent-6 > #bPanelSwr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-bent-6 > #bPanelMap { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-bent-6 > #bPanelSmith { grid-column: 2; grid-row: 2; }
+    .plots-stage.layout-bent-6 > #bPanelNec { grid-column: 3; grid-row: 1; }
+    .plots-stage.layout-bent-6 > #bPanelDiag { grid-column: 3; grid-row: 2; }
 
     .nec-code-wrap {
       flex: 1;
@@ -880,7 +899,7 @@
         </button>
         <button class="tab-btn" id="tabBtnBent" data-tab-target="tabViewBent" type="button">
           2 · Bent-Tip Dipole (Moxon Driven)
-          <span class="tab-pill-tag">Bend 0–50% · Const L + NEC Export</span>
+          <span class="tab-pill-tag">L × Bend 2D Map + NEC Export</span>
         </button>
       </div>
       <span class="tab-nav-hint">3/8" (9.525 mm OD) Al Tube · 4nec2 Double-Precision MoM</span>
@@ -1157,7 +1176,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- TAB 2: BENT-TIP DIPOLE (MOXON DRIVEN ELEMENT, CONSTANT WIRE LENGTH L) -->
+    <!-- TAB 2: BENT-TIP DIPOLE (MOXON DRIVEN ELEMENT, 2D L x BEND% SWEEP)     -->
     <!-- ===================================================================== -->
     <div class="tab-view" id="tabViewBent">
       <div id="bErrorBanner" class="error-banner"></div>
@@ -1167,9 +1186,9 @@
         <div class="title-group">
           <h1>
             E26BYK Bent-Tip Dipole (Moxon Driven)
-            <span class="badge">4nec2</span>
+            <span class="badge">4nec2 2D</span>
           </h1>
-          <span class="subtitle">Constant L = <strong style="color:var(--text)" id="bConstLenPill">961.0 mm</strong> (A + 2B) · 3/8" Al Tube · Free Space · <span id="bGridCountPill">9,393 pts</span></span>
+          <span class="subtitle">L = <strong style="color:var(--text)" id="bConstLenPill">960 mm</strong> (A + 2B) · Bend 0–50% · 3/8" Al Tube · <span id="bGridCountPill">314,211 pts</span></span>
         </div>
 
         <div class="view-toolbar">
@@ -1182,6 +1201,9 @@
           </button>
           <button class="toggle-pill active" data-bpanel="bPanelSwr">
             <span class="check-box">✓</span>VSWR
+          </button>
+          <button class="toggle-pill active" data-bpanel="bPanelMap">
+            <span class="check-box">✓</span>2D Iso Map
           </button>
           <button class="toggle-pill active" data-bpanel="bPanelSmith">
             <span class="check-box">✓</span>Smith Chart
@@ -1205,30 +1227,56 @@
       </header>
 
       <!-- Compact Sliders & Controls -->
-      <section class="controls-grid">
+      <section class="controls-grid-4">
+        <!-- Total Wire Length Slider (L) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Total Wire Length (L)</span>
+            <span class="control-meta">A+2B · <strong id="bElecLenDisplay">0.464 λ</strong></span>
+            <span class="control-value" id="bLenDisplay">960 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="bLenDec20" title="-20 mm">-20</button>
+            <button class="step-btn" id="bLenDec" title="-4 mm">-4</button>
+            <input type="range" id="bLenSlider" min="880" max="1120" step="4" value="960" />
+            <button class="step-btn" id="bLenInc" title="+4 mm">+4</button>
+            <button class="step-btn" id="bLenInc20" title="+20 mm">+20</button>
+            <input type="number" id="bLenInput" class="num-input" min="880" max="1120" step="4" value="960" />
+          </div>
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button class="preset-btn" data-blen="960">960</button>
+            <button class="preset-btn" data-blen="968">968 (λ/2)</button>
+            <button class="preset-btn" data-blen="1000">1000</button>
+            <button class="preset-btn" data-blen="1028">1028</button>
+            <button class="preset-btn" id="bBtnResLenAtF" title="Find L where X = 0 at current f &amp; bend">L_res @ f</button>
+            <button class="preset-btn" id="bBtnMinSwrLenAtF" title="Find L with lowest SWR at current f &amp; bend">L_swr @ f</button>
+          </div>
+        </div>
+
         <!-- Bending Length Percentage Slider (0% to 50% of Total Length L) -->
         <div class="panel">
           <div class="control-header">
-            <span class="control-label">Total Bending Length (2B / L)</span>
-            <span class="control-meta">Span A: <strong id="bSpanADisplay">749.6 mm</strong> · Tip B: <strong id="bTipBDisplay">105.7 mm</strong> (2B = <strong id="bTwoBDisplay">211.4 mm</strong>)</span>
+            <span class="control-label">Bent Ratio (2B / L)</span>
+            <span class="control-meta">A: <strong id="bSpanADisplay">748.8 mm</strong> · B: <strong id="bTipBDisplay">105.6 mm</strong></span>
             <span class="control-value" id="bBendDisplay">22.0%</span>
           </div>
           <div class="slider-row">
             <button class="step-btn" id="bBendDec5" title="-5.0%">-5%</button>
-            <button class="step-btn" id="bBendDec" title="-0.5%">-0.5%</button>
-            <input type="range" id="bBendSlider" min="0" max="50" step="0.5" value="22" />
-            <button class="step-btn" id="bBendInc" title="+0.5%">+0.5%</button>
+            <button class="step-btn" id="bBendDec" title="-1.0%">-1%</button>
+            <input type="range" id="bBendSlider" min="0" max="50" step="1" value="22" />
+            <button class="step-btn" id="bBendInc" title="+1.0%">+1%</button>
             <button class="step-btn" id="bBendInc5" title="+5.0%">+5%</button>
-            <input type="number" id="bBendInput" class="num-input" min="0" max="50" step="0.5" value="22.0" />
+            <input type="number" id="bBendInput" class="num-input" min="0" max="50" step="1" value="22.0" />
           </div>
           <div class="presets-row">
             <span>Presets:</span>
-            <button class="preset-btn" data-bbend="0">0% (Straight)</button>
+            <button class="preset-btn" data-bbend="0">0%</button>
             <button class="preset-btn" data-bbend="15">15%</button>
             <button class="preset-btn" data-bbend="22">22% (Moxon)</button>
-            <button class="preset-btn" data-bbend="42">42% (50 Ω Match)</button>
-            <button class="preset-btn" data-bbend="50">50% (Max)</button>
-            <button class="preset-btn" id="bBtnMinSwrAtF" title="Find bend % with lowest SWR at current frequency">Min SWR @ f</button>
+            <button class="preset-btn" data-bbend="42">42% (50 Ω)</button>
+            <button class="preset-btn" data-bbend="50">50%</button>
+            <button class="preset-btn" id="bBtnMinSwrAtF" title="Find bend % with lowest SWR at current L &amp; f">Bend_swr @ f</button>
           </div>
         </div>
 
@@ -1236,48 +1284,48 @@
         <div class="panel">
           <div class="control-header">
             <span class="control-label">Frequency (f)</span>
-            <span class="control-meta">Free λ/2: <strong id="bHalfWaveDisplay">1033.8 mm</strong> · L = <strong id="bElecLenDisplay">0.465 λ</strong></span>
+            <span class="control-meta">Free λ/2: <strong id="bHalfWaveDisplay">1033.8 mm</strong> · 2B: <strong id="bTwoBDisplay">211.2 mm</strong></span>
             <span class="control-value" id="bFreqDisplay">145.00 MHz</span>
           </div>
           <div class="slider-row">
-            <button class="step-btn" id="bFreqDec1" title="-1.0 MHz">-1.0</button>
-            <button class="step-btn" id="bFreqDec" title="-0.25 MHz">-0.25</button>
-            <input type="range" id="bFreqSlider" min="134" max="157" step="0.25" value="145" />
-            <button class="step-btn" id="bFreqInc" title="+0.25 MHz">+0.25</button>
-            <button class="step-btn" id="bFreqInc1" title="+1.0 MHz">+1.0</button>
-            <input type="number" id="bFreqInput" class="num-input" min="134" max="157" step="0.25" value="145.00" />
+            <button class="step-btn" id="bFreqDec1" title="-5.0 MHz">-5.0</button>
+            <button class="step-btn" id="bFreqDec" title="-0.5 MHz">-0.5</button>
+            <input type="range" id="bFreqSlider" min="122" max="172" step="0.5" value="145" />
+            <button class="step-btn" id="bFreqInc" title="+0.5 MHz">+0.5</button>
+            <button class="step-btn" id="bFreqInc1" title="+5.0 MHz">+5.0</button>
+            <input type="number" id="bFreqInput" class="num-input" min="122" max="172" step="0.5" value="145.00" />
           </div>
           <div class="presets-row">
             <span>Jump:</span>
             <button class="preset-btn" data-bfreq="144">144.0</button>
             <button class="preset-btn" data-bfreq="145">145.0</button>
             <button class="preset-btn" data-bfreq="146">146.0</button>
-            <button class="preset-btn" id="bBtnJumpMinSwr">◆ Jump Min SWR</button>
-            <button class="preset-btn" id="bBtnJumpResFreq">● Jump f_res</button>
+            <button class="preset-btn" id="bBtnJumpMinSwr">◆ Min SWR</button>
+            <button class="preset-btn" id="bBtnJumpResFreq">● f_res</button>
           </div>
         </div>
 
         <!-- Tracking, Reference & Scale Options -->
         <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div class="control-header" style="margin-bottom:2px;">
-            <span class="control-label">Tracking &amp; Reference Overlay</span>
-            <span class="control-meta">L = <strong>961 mm</strong> · Z₀ = <strong>50 Ω</strong></span>
+            <span class="control-label">Tracking &amp; Overlay</span>
+            <span class="control-meta">Z₀ = <strong>50 Ω</strong></span>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:4px;">
-            <button class="action-btn track-btn" id="bBtnAutoTrackSwr" title="Auto-follow Lowest SWR frequency as bend % changes">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">
+            <button class="action-btn track-btn" id="bBtnAutoTrackSwr" title="Auto-follow Lowest SWR frequency as L or bend % changes">
               ◆ Follow Min SWR
             </button>
-            <button class="action-btn res-btn" id="bBtnAutoTrackRes" title="Auto-follow Resonance (X = 0) frequency as bend % changes">
-              ● Follow f_res (X=0)
+            <button class="action-btn res-btn" id="bBtnAutoTrackRes" title="Auto-follow Resonance (X = 0) frequency as L or bend % changes">
+              ● Follow f_res
             </button>
-            <button class="action-btn active" id="bBtnRefZero" title="Overlay unbent 0% straight dipole baseline">
-              Ref: 0% Straight
+            <button class="action-btn active" id="bBtnRefZero" title="Overlay unbent 0% straight dipole at current L">
+              Ref: 0% @ L
             </button>
-            <button class="action-btn" id="bBtnLockBend" title="Lock current bend % as comparison baseline">
-              Lock Current
+            <button class="action-btn" id="bBtnLockBend" title="Lock current (L, bend %) as comparison baseline">
+              Lock Ref
             </button>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;">
             <button class="action-btn" id="bBtnToggleZMag">Show |Z|</button>
             <button class="action-btn" id="bBtnImpZoom">Z Scale: Auto</button>
             <button class="action-btn active" id="bBtnSwrZoom">SWR Max: 5:1</button>
@@ -1376,12 +1424,40 @@
             </div>
           </div>
 
-          <!-- Plot 3: Smith Chart -->
+          <!-- Plot 3: 2D Map (Total Length L vs Bent Ratio) with Iso-Resonant & Iso-Min-VSWR Frequency Lines -->
+          <div class="plot-card" id="bPanelMap">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">2D Map: L × Bent Ratio</span>
+                <span class="plot-subtitle" id="bMapSub">Iso-f_res &amp; Iso-f_minSWR</span>
+              </div>
+              <div class="card-right-head">
+                <button class="action-btn res-btn active" id="bMapToggleRes" type="button" title="Show/hide Iso-Resonant Frequency lines">● Iso f_res</button>
+                <button class="action-btn track-btn active" id="bMapToggleSwr" type="button" title="Show/hide Iso-Minimum-VSWR Frequency lines">◆ Iso f_minSWR</button>
+                <select id="bMapBgSelect" class="layout-select" title="2D background shading">
+                  <option value="swr" selected>BG: Min VSWR</option>
+                  <option value="fres">BG: f_res (MHz)</option>
+                  <option value="fswr">BG: f_minSWR (MHz)</option>
+                  <option value="none">BG: Clean</option>
+                </select>
+                <button class="hide-btn" data-bhide="bPanelMap" title="Hide 2D Iso Map">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="bMapReadoutRes" style="font-size:0.76rem;">● f_res = —</span>
+              <span class="readout-secondary" id="bMapReadoutSwr" style="font-size:0.75rem;">◆ f_minSWR = —</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="bCanvasMap"></canvas>
+            </div>
+          </div>
+
+          <!-- Plot 4: Smith Chart -->
           <div class="plot-card" id="bPanelSmith">
             <div class="card-top-bar">
               <div class="title-inline">
                 <span class="plot-title">Smith Chart (Z₀ = 50 Ω)</span>
-                <span class="plot-subtitle">134–157 MHz</span>
+                <span class="plot-subtitle" id="bSmithSub">122–172 MHz</span>
               </div>
               <div class="card-right-head">
                 <div class="legend">
@@ -1415,7 +1491,7 @@
                   <option value="num">Numeric GW (NEC-2)</option>
                 </select>
                 <select id="bNecFreqModeSelect" class="layout-select" title="Frequency sweep or single selected frequency">
-                  <option value="sweep" selected>Sweep 134–157 MHz</option>
+                  <option value="sweep" selected>Sweep 122–172 MHz</option>
                   <option value="single">Single f Card</option>
                 </select>
                 <button class="action-btn active" id="bBtnCopyNec" type="button" title="Copy NEC code to clipboard">
@@ -1497,8 +1573,10 @@
     }
     normalizeNecJsonLut(window.DIPOLE145_FREESPACE_LUT, [["length_mm", "lengths_mm"]]);
     normalizeNecJsonLut(window.BENT_DIPOLE145_FREESPACE_LUT, [
-      ["bend_pct", "bends_pct"], ["a_mm", "a_mm"], ["b_mm", "b_mm"], ["two_b_mm", "two_b_mm"],
+      ["a_mm", "a_mm"], ["b_mm", "b_mm"], ["two_b_mm", "two_b_mm"],
       ["n_center", "n_center"], ["n_tip", "n_tip"], ["feed_seg", "feed_seg"],
+      ["f_res_mhz", "f_res_mhz"], ["r_res_ohm", "r_res_ohm"],
+      ["f_min_swr_mhz", "f_min_swr_mhz"], ["min_swr", "min_swr"],
     ]);
 
     window.NecGeom = (function () {
@@ -3317,6 +3395,7 @@
         return;
       }
 
+      const lengths = BLUT.lengths_mm || [BLUT.meta.total_length_mm || 961.0];
       const bends = BLUT.bends_pct;
       const aArr = BLUT.a_mm;
       const bArr = BLUT.b_mm;
@@ -3324,18 +3403,22 @@
       const nCenterArr = BLUT.n_center;
       const nTipArr = BLUT.n_tip;
       const feedSegArr = BLUT.feed_seg;
+      const fResArr = BLUT.f_res_mhz || [];
+      const rResArr = BLUT.r_res_ohm || [];
+      const fMinSwrArr = BLUT.f_min_swr_mhz || [];
+      const minSwrArr = BLUT.min_swr || [];
       const freqs = BLUT.freqs_mhz;
+      const numL = lengths.length;
       const numB = bends.length;
       const numF = freqs.length;
       const scale = BLUT.meta.scale || 100;
       const Z0 = BLUT.meta.z0_ohm || 50.0;
-      const L_CONST_MM = BLUT.meta.total_length_mm || 961.0;
       const TUBE_RAD_M = BLUT.meta.tube_radius_m || 0.0047625;
       const COND_SM = BLUT.meta.conductivity_s_m || 37700000;
 
-      const R = new Float64Array(numB * numF);
-      const X = new Float64Array(numB * numF);
-      const SWR = new Float64Array(numB * numF);
+      const R = new Float64Array(numL * numB * numF);
+      const X = new Float64Array(numL * numB * numF);
+      const SWR = new Float64Array(numL * numB * numF);
 
       for (let i = 0; i < R.length; i++) {
         const r = BLUT.r_x100[i] / scale;
@@ -3348,9 +3431,8 @@
         SWR[i] = gamma >= 0.998 ? 999 : (1 + gamma) / (1 - gamma);
       }
 
-      document.getElementById("bConstLenPill").textContent = `${L_CONST_MM.toFixed(1)} mm`;
       document.getElementById("bGridCountPill").textContent =
-        (numB * numF).toLocaleString() + " pts";
+        (numL * numB * numF).toLocaleString() + " pts";
 
       function findNearestIdx(arr, val) {
         let best = 0;
@@ -3366,14 +3448,21 @@
       }
 
       const bState = {
+        lIdx: findNearestIdx(lengths, 960),
         bIdx: findNearestIdx(bends, 22.0),
         fIdx: findNearestIdx(freqs, 145.0),
-        refBIdx: 0, // Default overlay: 0% straight dipole for immediate comparison
+        refMode: "zero", // "none" | "zero" | "lock"
+        refLIdx: null,
+        refBIdx: null,
         showZMag: false,
         impZoomNear: false,
         followMode: "none", // "none" | "swr" | "res"
         swrMaxY: 5.0,
         hoverFreqIdx: null,
+        mapShowRes: true,
+        mapShowSwr: true,
+        mapBgMode: "swr", // "swr" | "fres" | "fswr" | "none"
+        mapHover: null,   // { li, bi } | null
         layoutMode: "auto",
         necFormat: "lut",   // "lut" | "sy" | "num"
         necFreqMode: "sweep", // "sweep" | "single"
@@ -3381,22 +3470,24 @@
           bPanelGeom: true,
           bPanelImp: true,
           bPanelSwr: true,
+          bPanelMap: true,
           bPanelSmith: true,
           bPanelNec: true,
           bPanelDiag: false,
         },
       };
 
-      const idx = (bi, fi) => bi * numF + fi;
+      const eIdx = (li, bi) => li * numB + bi;
+      const idx = (li, bi, fi) => (li * numB + bi) * numF + fi;
 
-      function findResonantFreqAtBend(bi) {
+      function findResonantFreqAt(li, bi) {
         for (let fi = 0; fi < numF - 1; fi++) {
-          const x1 = X[idx(bi, fi)];
-          const x2 = X[idx(bi, fi + 1)];
+          const x1 = X[idx(li, bi, fi)];
+          const x2 = X[idx(li, bi, fi + 1)];
           if (x1 <= 0 && x2 >= 0) {
             const t = Math.abs(x2 - x1) > 1e-9 ? -x1 / (x2 - x1) : 0;
             const fRes = freqs[fi] + t * (freqs[fi + 1] - freqs[fi]);
-            const rRes = R[idx(bi, fi)] + t * (R[idx(bi, fi + 1)] - R[idx(bi, fi)]);
+            const rRes = R[idx(li, bi, fi)] + t * (R[idx(li, bi, fi + 1)] - R[idx(li, bi, fi)]);
             if (rRes < 250) {
               const swrRes = rRes >= Z0 ? rRes / Z0 : Z0 / Math.max(rRes, 0.1);
               return { fRes, rRes, swrRes };
@@ -3406,14 +3497,14 @@
         return null;
       }
 
-      function findMinSwrAcrossFreq(bi) {
+      function findMinSwrAcrossFreq(li, bi) {
         let bestFi = 0;
         let bestS = Infinity;
         let low2 = null;
         let high2 = null;
 
         for (let fi = 0; fi < numF; fi++) {
-          const s = SWR[idx(bi, fi)];
+          const s = SWR[idx(li, bi, fi)];
           if (s < bestS) {
             bestS = s;
             bestFi = fi;
@@ -3423,8 +3514,8 @@
         if (bestS <= 2.0) {
           low2 = freqs[0];
           for (let fi = bestFi; fi > 0; fi--) {
-            const s1 = SWR[idx(bi, fi - 1)];
-            const s2 = SWR[idx(bi, fi)];
+            const s1 = SWR[idx(li, bi, fi - 1)];
+            const s2 = SWR[idx(li, bi, fi)];
             if (s1 > 2.0 && s2 <= 2.0) {
               const t = (2.0 - s1) / (s2 - s1);
               low2 = freqs[fi - 1] + t * (freqs[fi] - freqs[fi - 1]);
@@ -3433,8 +3524,8 @@
           }
           high2 = freqs[numF - 1];
           for (let fi = bestFi; fi < numF - 1; fi++) {
-            const s1 = SWR[idx(bi, fi)];
-            const s2 = SWR[idx(bi, fi + 1)];
+            const s1 = SWR[idx(li, bi, fi)];
+            const s2 = SWR[idx(li, bi, fi + 1)];
             if (s1 <= 2.0 && s2 > 2.0) {
               const t = (2.0 - s1) / (s2 - s1);
               high2 = freqs[fi] + t * (freqs[fi + 1] - freqs[fi]);
@@ -3443,16 +3534,16 @@
           }
         }
 
-        const clippedLow = low2 === freqs[0] && SWR[idx(bi, 0)] <= 2.0;
-        const clippedHigh = high2 === freqs[numF - 1] && SWR[idx(bi, numF - 1)] <= 2.0;
+        const clippedLow = low2 === freqs[0] && SWR[idx(li, bi, 0)] <= 2.0;
+        const clippedHigh = high2 === freqs[numF - 1] && SWR[idx(li, bi, numF - 1)] <= 2.0;
         const isEdgeLow = bestFi === 0;
         const isEdgeHigh = bestFi === numF - 1;
         let exactFreq = freqs[bestFi];
         let exactSwr = bestS;
         if (!isEdgeLow && !isEdgeHigh) {
-          const y1 = SWR[idx(bi, bestFi - 1)];
+          const y1 = SWR[idx(li, bi, bestFi - 1)];
           const y2 = bestS;
-          const y3 = SWR[idx(bi, bestFi + 1)];
+          const y3 = SWR[idx(li, bi, bestFi + 1)];
           const denom = y1 - 2 * y2 + y3;
           if (Math.abs(denom) > 1e-9) {
             const d = 0.5 * (y1 - y3) / denom;
@@ -3476,11 +3567,11 @@
         };
       }
 
-      function findBestBendAtFreq(fi) {
+      function findBestBendAtLF(li, fi) {
         let bestBi = 0;
         let bestS = Infinity;
         for (let bi = 0; bi < numB; bi++) {
-          const s = SWR[idx(bi, fi)];
+          const s = SWR[idx(li, bi, fi)];
           if (s < bestS) {
             bestS = s;
             bestBi = bi;
@@ -3489,64 +3580,99 @@
         return { bestBi, bestSwr: bestS };
       }
 
-      const zeroResInfo = findResonantFreqAtBend(0);
+      function findBestLenAtBF(bi, fi) {
+        let bestLi = 0;
+        let bestS = Infinity;
+        let resLi = 0;
+        let bestResDiff = Infinity;
+        const targetF = freqs[fi];
+        for (let li = 0; li < numL; li++) {
+          const s = SWR[idx(li, bi, fi)];
+          if (s < bestS) {
+            bestS = s;
+            bestLi = li;
+          }
+          const fr = fResArr[eIdx(li, bi)];
+          if (fr !== null && fr !== undefined) {
+            const d = Math.abs(fr - targetF);
+            if (d < bestResDiff) {
+              bestResDiff = d;
+              resLi = li;
+            }
+          }
+        }
+        return { bestLi, bestSwr: bestS, resLi };
+      }
 
       // Sliders
+      const lenSlider = document.getElementById("bLenSlider");
+      const lenInput = document.getElementById("bLenInput");
       const bendSlider = document.getElementById("bBendSlider");
       const bendInput = document.getElementById("bBendInput");
       const freqSlider = document.getElementById("bFreqSlider");
       const freqInput = document.getElementById("bFreqInput");
 
+      lenSlider.min = lengths[0];
+      lenSlider.max = lengths[numL - 1];
+      lenSlider.step = lengths.length > 1 ? +(lengths[1] - lengths[0]).toFixed(4) : 4;
+      lenInput.min = lenSlider.min;
+      lenInput.max = lenSlider.max;
+      lenInput.step = lenSlider.step;
+
       bendSlider.min = bends[0];
       bendSlider.max = bends[numB - 1];
-      bendSlider.step = bends.length > 1 ? +(bends[1] - bends[0]).toFixed(4) : 0.5;
+      bendSlider.step = bends.length > 1 ? +(bends[1] - bends[0]).toFixed(4) : 1;
       bendInput.min = bendSlider.min;
       bendInput.max = bendSlider.max;
       bendInput.step = bendSlider.step;
 
       freqSlider.min = freqs[0];
       freqSlider.max = freqs[numF - 1];
-      freqSlider.step = freqs.length > 1 ? +(freqs[1] - freqs[0]).toFixed(4) : 0.25;
+      freqSlider.step = freqs.length > 1 ? +(freqs[1] - freqs[0]).toFixed(4) : 0.5;
       freqInput.min = freqSlider.min;
       freqInput.max = freqSlider.max;
       freqInput.step = freqSlider.step;
 
-      function setBendPct(pct) {
-        bState.bIdx = findNearestIdx(bends, pct);
+      function syncFreqToFollowMode() {
         if (bState.followMode === "swr") {
-          bState.fIdx = findMinSwrAcrossFreq(bState.bIdx).bestFi;
+          bState.fIdx = findMinSwrAcrossFreq(bState.lIdx, bState.bIdx).bestFi;
         } else if (bState.followMode === "res") {
-          const res = findResonantFreqAtBend(bState.bIdx);
+          const res = findResonantFreqAt(bState.lIdx, bState.bIdx);
           if (res) bState.fIdx = findNearestIdx(freqs, res.fRes);
         }
+      }
+
+      function setBentLenMm(mm) {
+        bState.lIdx = findNearestIdx(lengths, mm);
+        syncFreqToFollowMode();
+        updateBentAll();
+      }
+
+      function setBendPct(pct) {
+        bState.bIdx = findNearestIdx(bends, pct);
+        syncFreqToFollowMode();
+        updateBentAll();
+      }
+
+      function setBentLenAndBend(mm, pct) {
+        bState.lIdx = findNearestIdx(lengths, mm);
+        bState.bIdx = findNearestIdx(bends, pct);
+        syncFreqToFollowMode();
         updateBentAll();
       }
 
       function setBentFreqMhz(mhz) {
         bState.fIdx = findNearestIdx(freqs, mhz);
         if (bState.followMode === "swr") {
-          bState.bIdx = findBestBendAtFreq(bState.fIdx).bestBi;
+          bState.lIdx = findBestLenAtBF(bState.bIdx, bState.fIdx).bestLi;
         } else if (bState.followMode === "res") {
-          // Find bend whose resonant frequency is closest to selected mhz
-          let bestBi = bState.bIdx;
-          let bestDiff = Infinity;
-          for (let bi = 0; bi < numB; bi++) {
-            const res = findResonantFreqAtBend(bi);
-            if (res) {
-              const d = Math.abs(res.fRes - freqs[bState.fIdx]);
-              if (d < bestDiff) {
-                bestDiff = d;
-                bestBi = bi;
-              }
-            }
-          }
-          bState.bIdx = bestBi;
+          bState.lIdx = findBestLenAtBF(bState.bIdx, bState.fIdx).resLi;
         }
         updateBentAll();
       }
 
       // Panel Visibility & Auto-Layout for Tab 2
-      const rightIds = ["bPanelImp", "bPanelSwr", "bPanelSmith", "bPanelNec", "bPanelDiag"];
+      const rightIds = ["bPanelImp", "bPanelSwr", "bPanelMap", "bPanelSmith", "bPanelNec", "bPanelDiag"];
       const bPlotsStage = document.getElementById("bPlotsStage");
       const bEmptyStage = document.getElementById("bEmptyStage");
       const bGeomCard = document.getElementById("bPanelGeom");
@@ -3559,6 +3685,7 @@
         "layout-three-cols",
         "layout-bent-2x2",
         "layout-bent-5",
+        "layout-bent-6",
         "layout-stack",
         "hidden-panel",
       ];
@@ -3601,20 +3728,19 @@
             if (n === 2) bPlotsStage.classList.add("layout-two-cols");
             else if (n === 3) bPlotsStage.classList.add("layout-three-cols");
             else if (n === 4) bPlotsStage.classList.add("layout-bent-2x2");
-            else bPlotsStage.classList.add("layout-bent-5");
+            else bPlotsStage.classList.add(n === 6 ? "layout-bent-6" : "layout-bent-5");
           } else {
-            // Smart "auto" or "grid"
             if (n === 2) {
-              if (bState.visible.bPanelSmith && (bState.visible.bPanelImp || bState.visible.bPanelSwr)) {
+              if ((bState.visible.bPanelSmith || bState.visible.bPanelMap) && (bState.visible.bPanelImp || bState.visible.bPanelSwr)) {
                 bPlotsStage.classList.add("layout-xy-plus-smith");
               } else {
                 bPlotsStage.classList.add("layout-two-cols");
               }
             } else if (n === 3) {
-              if (bState.visible.bPanelSmith && !bState.visible.bPanelNec) {
+              if (bState.visible.bPanelSmith && !bState.visible.bPanelNec && !bState.visible.bPanelMap) {
                 bPlotsStage.classList.add("layout-bento-smith");
                 document.getElementById("bPanelSmith").classList.add("span-tall");
-              } else if (bState.visible.bPanelNec && !bState.visible.bPanelSmith) {
+              } else if (bState.visible.bPanelNec && !bState.visible.bPanelSmith && !bState.visible.bPanelMap) {
                 bPlotsStage.classList.add("layout-bento-smith");
                 document.getElementById("bPanelNec").classList.add("span-tall");
               } else {
@@ -3623,7 +3749,6 @@
               }
             } else if (n === 4) {
               bPlotsStage.classList.add("layout-bent-2x2");
-              // Place XY plots on left column and Smith / NEC / Diag on right column cleanly
               const leftOrder = activeRight.filter((id) => id === "bPanelImp" || id === "bPanelSwr");
               const rightOrder = activeRight.filter((id) => id !== "bPanelImp" && id !== "bPanelSwr");
               if (leftOrder.length === 2 && rightOrder.length === 2) {
@@ -3636,8 +3761,23 @@
                 document.getElementById(rightOrder[1]).style.gridColumn = "2";
                 document.getElementById(rightOrder[1]).style.gridRow = "2";
               }
-            } else {
+            } else if (n === 5) {
               bPlotsStage.classList.add("layout-bent-5");
+              const default5 = ["bPanelImp", "bPanelSwr", "bPanelMap", "bPanelSmith", "bPanelNec"];
+              const isDef5 = default5.every((id) => bState.visible[id]);
+              if (!isDef5) {
+                // Place whichever 5 are active neatly into the 3x2 grid with last spanning tall
+                const slots = [
+                  [1, 1], [1, 2], [2, 1], [2, 2], [3, "1 / span 2"],
+                ];
+                activeRight.forEach((id, k) => {
+                  const el = document.getElementById(id);
+                  el.style.gridColumn = String(slots[k][0]);
+                  el.style.gridRow = String(slots[k][1]);
+                });
+              }
+            } else {
+              bPlotsStage.classList.add("layout-bent-6");
             }
           }
         }
@@ -3670,6 +3810,7 @@
         bState.visible.bPanelGeom = true;
         bState.visible.bPanelImp = true;
         bState.visible.bPanelSwr = true;
+        bState.visible.bPanelMap = true;
         bState.visible.bPanelSmith = true;
         bState.visible.bPanelNec = true;
         applyBentVisibility();
@@ -4032,13 +4173,15 @@
         ctx.setLineDash([]);
 
         // Reference bend overlay trace
-        if (bState.refBIdx !== null && bState.refBIdx !== bState.bIdx) {
+        const refLi = bState.refMode === "zero" ? bState.lIdx : bState.refMode === "lock" && bState.refLIdx !== null ? bState.refLIdx : null;
+        const refBi = bState.refMode === "zero" ? 0 : bState.refMode === "lock" && bState.refBIdx !== null ? bState.refBIdx : null;
+        if (refLi !== null && refBi !== null && !(refLi === bState.lIdx && refBi === bState.bIdx)) {
           ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
           ctx.lineWidth = 1.6;
           ctx.setLineDash([4, 3]);
           ctx.beginPath();
           for (let fi = 0; fi < numF; fi++) {
-            const g = zToGamma(R[idx(bState.refBIdx, fi)] / Z0, X[idx(bState.refBIdx, fi)] / Z0);
+            const g = zToGamma(R[idx(refLi, refBi, fi)] / Z0, X[idx(refLi, refBi, fi)] / Z0);
             const px = cx + g.u * rad;
             const py = cy - g.v * rad;
             if (fi === 0) ctx.moveTo(px, py);
@@ -4053,7 +4196,7 @@
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         for (let fi = 0; fi < numF; fi++) {
-          const g = zToGamma(R[idx(bState.bIdx, fi)] / Z0, X[idx(bState.bIdx, fi)] / Z0);
+          const g = zToGamma(R[idx(bState.lIdx, bState.bIdx, fi)] / Z0, X[idx(bState.lIdx, bState.bIdx, fi)] / Z0);
           const px = cx + g.u * rad;
           const py = cy - g.v * rad;
           locusPts[fi] = { px, py };
@@ -4080,7 +4223,7 @@
         }
         ctx.stroke();
 
-        const resSmith = findResonantFreqAtBend(bState.bIdx);
+        const resSmith = findResonantFreqAt(bState.lIdx, bState.bIdx);
         if (resSmith) {
           const resG = zToGamma(resSmith.rRes / Z0, 0);
           const resX = cx + resG.u * rad;
@@ -4094,7 +4237,7 @@
           ctx.stroke();
         }
 
-        const swrInfoSmith = findMinSwrAcrossFreq(bState.bIdx);
+        const swrInfoSmith = findMinSwrAcrossFreq(bState.lIdx, bState.bIdx);
         if (!swrInfoSmith.isEdge) {
           const { px: minX, py: minY } = locusPts[swrInfoSmith.bestFi];
           const dSz = 5.8;
@@ -4154,9 +4297,9 @@
 
         if (bState.hoverFreqIdx !== null && locusPts[bState.hoverFreqIdx]) {
           const hfi = bState.hoverFreqIdx;
-          const hr = R[idx(bState.bIdx, hfi)];
-          const hx = X[idx(bState.bIdx, hfi)];
-          const hs = SWR[idx(bState.bIdx, hfi)];
+          const hr = R[idx(bState.lIdx, bState.bIdx, hfi)];
+          const hx = X[idx(bState.lIdx, bState.bIdx, hfi)];
+          const hs = SWR[idx(bState.lIdx, bState.bIdx, hfi)];
           const lines = [
             `f = ${freqs[hfi].toFixed(2)} MHz`,
             `Z = ${hr.toFixed(1)} ${hx >= 0 ? "+" : "−"} j${Math.abs(hx).toFixed(1)} Ω`,
@@ -4190,26 +4333,350 @@
         canvas._smithLocus = locusPts;
       }
 
+      // 2D Map (Total Length L vs Bent Ratio) with Iso-Resonant & Iso-Min-VSWR Frequency Lines
+      let mapOffscreen = null;
+      function draw2DContourMap(canvas) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { left: 42, right: 12, top: 10, bottom: 26 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
+
+        const lMin = lengths[0];
+        const lMax = lengths[numL - 1];
+        const bMin = bends[0];
+        const bMax = bends[numB - 1];
+
+        const lToPx = (lVal) => pad.left + ((lVal - lMin) / Math.max(1e-6, lMax - lMin)) * pw;
+        const bToPx = (bVal) => pad.top + (1 - (bVal - bMin) / Math.max(1e-6, bMax - bMin)) * ph;
+
+        ctx.fillStyle = "#0d1428";
+        ctx.fillRect(pad.left, pad.top, pw, ph);
+
+        // Optional smooth 2D heatmap background rendered via offscreen (numL x numB) pixel canvas
+        if (bState.mapBgMode !== "none" && numL > 1 && numB > 1) {
+          if (!mapOffscreen) mapOffscreen = document.createElement("canvas");
+          mapOffscreen.width = numL;
+          mapOffscreen.height = numB;
+          const octx = mapOffscreen.getContext("2d");
+          const img = octx.createImageData(numL, numB);
+          const data = img.data;
+          const fLo = freqs[0];
+          const fHi = freqs[numF - 1];
+
+          for (let li = 0; li < numL; li++) {
+            for (let bi = 0; bi < numB; bi++) {
+              const ei = eIdx(li, bi);
+              const py = numB - 1 - bi;
+              const pOff = (py * numL + li) * 4;
+              let rCol = 13, gCol = 20, bCol = 40;
+
+              if (bState.mapBgMode === "swr") {
+                const s = minSwrArr[ei] || 2.0;
+                const t = Math.max(0, Math.min(1, (s - 1.0) / 0.8));
+                rCol = Math.round(16 * (1 - t) + 15 * t);
+                gCol = Math.round(135 * (1 - t) + 26 * t);
+                bCol = Math.round(96 * (1 - t) + 52 * t);
+              } else {
+                const fv = bState.mapBgMode === "fres" ? fResArr[ei] : fMinSwrArr[ei];
+                const t = fv != null ? Math.max(0, Math.min(1, (fv - fLo) / Math.max(1, fHi - fLo))) : 0.5;
+                rCol = Math.round(24 + 58 * t);
+                gCol = Math.round(32 + 78 * Math.sin(t * Math.PI));
+                bCol = Math.round(92 - 48 * t);
+              }
+
+              data[pOff] = rCol;
+              data[pOff + 1] = gCol;
+              data[pOff + 2] = bCol;
+              data[pOff + 3] = 220;
+            }
+          }
+          octx.putImageData(img, 0, 0);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pad.left, pad.top, pw, ph);
+          ctx.clip();
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(mapOffscreen, pad.left, pad.top, pw, ph);
+          ctx.restore();
+        }
+
+        // Grid ticks & axes
+        ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let b = 0; b <= 50; b += 10) {
+          const py = bToPx(b);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + pw, py);
+          ctx.stroke();
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(b + "%", pad.left - 5, py);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let l = Math.ceil(lMin / 40) * 40; l <= lMax; l += 40) {
+          const px = lToPx(l);
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + ph);
+          ctx.stroke();
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(String(l), px, pad.top + ph + 5);
+        }
+
+        ctx.fillStyle = "#6e80a8";
+        ctx.textAlign = "right";
+        ctx.fillText("Total L (mm)", pad.left + pw, pad.top + ph + 15);
+
+        // Marching Squares Iso-Frequency Contour Extractor & Renderer
+        function drawIsoContours(fieldArr, levels, style) {
+          if (numL < 2 || numB < 2) return;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(pad.left, pad.top, pw, ph);
+          ctx.clip();
+
+          for (const lv of levels) {
+            const segs = [];
+            for (let li = 0; li < numL - 1; li++) {
+              const x0 = lToPx(lengths[li]);
+              const x1 = lToPx(lengths[li + 1]);
+              for (let bi = 0; bi < numB - 1; bi++) {
+                const v00 = fieldArr[eIdx(li, bi)];
+                const v10 = fieldArr[eIdx(li + 1, bi)];
+                const v11 = fieldArr[eIdx(li + 1, bi + 1)];
+                const v01 = fieldArr[eIdx(li, bi + 1)];
+                if (v00 == null || v10 == null || v11 == null || v01 == null) continue;
+
+                const mask =
+                  (v00 >= lv.val ? 1 : 0) |
+                  (v10 >= lv.val ? 2 : 0) |
+                  (v11 >= lv.val ? 4 : 0) |
+                  (v01 >= lv.val ? 8 : 0);
+                if (mask === 0 || mask === 15) continue;
+
+                const y0 = bToPx(bends[bi]);
+                const y1 = bToPx(bends[bi + 1]);
+                const interp = (va, vb) => {
+                  const d = vb - va;
+                  return Math.abs(d) > 1e-9 ? Math.max(0, Math.min(1, (lv.val - va) / d)) : 0.5;
+                };
+                const eBottom = () => [x0 + interp(v00, v10) * (x1 - x0), y0];
+                const eRight = () => [x1, y0 + interp(v10, v11) * (y1 - y0)];
+                const eTop = () => [x0 + interp(v01, v11) * (x1 - x0), y1];
+                const eLeft = () => [x0, y0 + interp(v00, v01) * (y1 - y0)];
+
+                const cases = {
+                  1: [[eLeft, eBottom]],
+                  2: [[eBottom, eRight]],
+                  3: [[eLeft, eRight]],
+                  4: [[eRight, eTop]],
+                  5: [[eLeft, eTop], [eBottom, eRight]],
+                  6: [[eBottom, eTop]],
+                  7: [[eLeft, eTop]],
+                  8: [[eTop, eLeft]],
+                  9: [[eBottom, eTop]],
+                  10: [[eTop, eRight], [eLeft, eBottom]],
+                  11: [[eRight, eTop]],
+                  12: [[eRight, eLeft]],
+                  13: [[eBottom, eRight]],
+                  14: [[eLeft, eBottom]],
+                };
+                const pairs = cases[mask];
+                if (pairs) {
+                  for (const [fnA, fnB] of pairs) {
+                    segs.push([fnA(), fnB()]);
+                  }
+                }
+              }
+            }
+
+            if (segs.length === 0) continue;
+            ctx.strokeStyle = lv.color || style.color;
+            ctx.lineWidth = lv.width || style.width;
+            ctx.setLineDash(lv.dash !== undefined ? lv.dash : style.dash);
+            ctx.beginPath();
+            for (const [pA, pB] of segs) {
+              ctx.moveTo(pA[0], pA[1]);
+              ctx.lineTo(pB[0], pB[1]);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (lv.label) {
+              const anchorIdx = Math.min(segs.length - 1, Math.max(0, Math.floor(segs.length * (lv.anchor ?? style.anchor))));
+              const mid = segs[anchorIdx];
+              const lx = (mid[0][0] + mid[1][0]) / 2;
+              const ly = (mid[0][1] + mid[1][1]) / 2;
+              ctx.font = lv.active ? "700 9.5px -apple-system, Segoe UI, sans-serif" : "600 9px -apple-system, Segoe UI, sans-serif";
+              const tw = ctx.measureText(lv.label).width + 6;
+              const th = 13;
+              const bx = Math.max(pad.left + 2, Math.min(pad.left + pw - tw - 2, lx - tw / 2));
+              const by = Math.max(pad.top + 2, Math.min(pad.top + ph - th - 2, ly - th / 2));
+              ctx.fillStyle = "rgba(11, 16, 32, 0.88)";
+              ctx.fillRect(bx, by, tw, th);
+              ctx.fillStyle = lv.color || style.color;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(lv.label, bx + tw / 2, by + th / 2);
+            }
+          }
+
+          ctx.restore();
+        }
+
+        const activeFreq = freqs[bState.fIdx];
+        const baseTicks = [125, 130, 135, 140, 145, 150, 155, 160, 165, 170];
+
+        function buildLevels(isRes) {
+          const lvs = baseTicks.map((fVal) => {
+            const isActiveMatch = Math.abs(fVal - activeFreq) < 0.26;
+            const is145 = fVal === 145;
+            return {
+              val: fVal,
+              label: isActiveMatch ? `${isRes ? "●" : "◆"} ${fVal}` : `${fVal}`,
+              color: isRes
+                ? isActiveMatch ? "#fef08a" : is145 ? "rgba(253, 224, 71, 0.9)" : "rgba(253, 224, 71, 0.55)"
+                : isActiveMatch ? "#f9a8d4" : is145 ? "rgba(244, 114, 182, 0.9)" : "rgba(244, 114, 182, 0.55)",
+              width: isActiveMatch ? 2.4 : is145 ? 1.7 : 1.1,
+              active: isActiveMatch,
+              anchor: isRes ? 0.72 : 0.28,
+            };
+          });
+          if (baseTicks.every((v) => Math.abs(v - activeFreq) >= 0.26)) {
+            lvs.push({
+              val: activeFreq,
+              label: `${isRes ? "●" : "◆"} ${activeFreq.toFixed(1)}`,
+              color: isRes ? "#fde047" : "#f472b6",
+              width: 2.3,
+              active: true,
+              anchor: isRes ? 0.65 : 0.35,
+            });
+          }
+          return lvs;
+        }
+
+        if (bState.mapShowRes && fResArr.length) {
+          drawIsoContours(fResArr, buildLevels(true), {
+            color: "#fde047", width: 1.2, dash: [], anchor: 0.72,
+          });
+        }
+        if (bState.mapShowSwr && fMinSwrArr.length) {
+          drawIsoContours(fMinSwrArr, buildLevels(false), {
+            color: "#f472b6", width: 1.3, dash: [5, 3], anchor: 0.28,
+          });
+        }
+
+        // Crosshair & active (L, bend%) marker
+        const curPx = lToPx(lengths[bState.lIdx]);
+        const curPy = bToPx(bends[bState.bIdx]);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(pad.left, pad.top, pw, ph);
+        ctx.clip();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(curPx, pad.top);
+        ctx.lineTo(curPx, pad.top + ph);
+        ctx.moveTo(pad.left, curPy);
+        ctx.lineTo(pad.left + pw, curPy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(curPx, curPy, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Hover crosshair + tooltip
+        if (bState.mapHover) {
+          const { li: hLi, bi: hBi } = bState.mapHover;
+          const hPx = lToPx(lengths[hLi]);
+          const hPy = bToPx(bends[hBi]);
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.75)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(hPx, hPy, 6.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          const hei = eIdx(hLi, hBi);
+          const hFRes = fResArr[hei];
+          const hRRes = rResArr[hei];
+          const hFSwr = fMinSwrArr[hei];
+          const hSwr = minSwrArr[hei];
+          const lines = [
+            `L=${lengths[hLi]} mm · Bend=${bends[hBi].toFixed(0)}% (A=${aArr[hei].toFixed(0)}, B=${bArr[hei].toFixed(0)})`,
+            `● f_res: ${hFRes != null ? hFRes.toFixed(2) : "—"} MHz (R=${hRRes != null ? hRRes.toFixed(1) : "—"} Ω)`,
+            `◆ f_minSWR: ${hFSwr != null ? hFSwr.toFixed(2) : "—"} MHz (${hSwr != null ? hSwr.toFixed(2) : "—"}:1)`,
+          ];
+          ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+          let bw = 0;
+          for (const ln of lines) bw = Math.max(bw, ctx.measureText(ln).width);
+          bw += 14;
+          const bh = lines.length * 14 + 8;
+          const bx = hPx + 10 + bw > pad.left + pw ? Math.max(pad.left + 4, hPx - bw - 10) : hPx + 10;
+          const by = hPy - bh - 8 < pad.top + 4 ? Math.min(pad.top + ph - bh - 4, hPy + 10) : hPy - bh - 8;
+
+          ctx.fillStyle = "rgba(11, 16, 32, 0.94)";
+          ctx.strokeStyle = "#33477a";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          lines.forEach((ln, k) => {
+            ctx.fillStyle = k === 0 ? "#e8eefc" : k === 1 ? "#fef08a" : "#fbcfe8";
+            ctx.fillText(ln, bx + 7, by + 5 + k * 14);
+          });
+        }
+        ctx.restore();
+
+        ctx.strokeStyle = "#27355c";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pad.left, pad.top, pw, ph);
+
+        canvas._mapBox = { pad, pw, ph, lMin, lMax, bMin, bMax };
+      }
+
       // Live 4nec2 (.nec) Simulation Deck Builder
-      function buildNecDeck(bi, fi) {
+      function buildNecDeck(li, bi, fi) {
+        const ei = eIdx(li, bi);
+        const L_mm = lengths[li];
         const bendPct = bends[bi];
-        const A_mm = aArr[bi];
-        const B_mm = bArr[bi];
-        const twoB_mm = twoBArr[bi];
-        const nc = nCenterArr[bi];
-        const nt = nTipArr[bi];
-        const feedSeg = feedSegArr[bi];
+        const A_mm = aArr[ei];
+        const B_mm = bArr[ei];
+        const twoB_mm = twoBArr[ei];
+        const nc = nCenterArr[ei];
+        const nt = nTipArr[ei];
+        const feedSeg = feedSegArr[ei];
         const fSel = freqs[fi];
-        const r = R[idx(bi, fi)];
-        const x = X[idx(bi, fi)];
-        const swr = SWR[idx(bi, fi)];
-        const L_m = L_CONST_MM / 1000;
+        const r = R[idx(li, bi, fi)];
+        const x = X[idx(li, bi, fi)];
+        const swr = SWR[idx(li, bi, fi)];
+        const L_m = L_mm / 1000;
         const halfA_m = (A_mm / 1000) / 2;
         const B_m = B_mm / 1000;
 
-        // Exact deck that 4nec2 simulated for this LUT entry (stored in JSON)
-        if (bState.necFormat === "lut" && BLUT.nec_codes && BLUT.nec_codes[bi]) {
-          let stored = BLUT.nec_codes[bi];
+        // Exact deck that 4nec2 simulated for this (L, bend%) LUT entry (stored in JSON)
+        if (bState.necFormat === "lut" && BLUT.nec_codes && BLUT.nec_codes[ei]) {
+          let stored = BLUT.nec_codes[ei];
           if (bState.necFreqMode === "single") {
             stored = stored.replace(/^FR .*$/m, `FR 0 1 0 0 ${fSel.toFixed(4)} 0`);
           }
@@ -4220,7 +4687,7 @@
         const lines = [
           `CM E26BYK 145 MHz Bent-Tip Dipole (Moxon Driven Element) - Free Space`,
           `CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)`,
-          `CM Constant Wire Length L = A + 2*B = ${L_CONST_MM.toFixed(1)} mm | Bend = ${bendPct.toFixed(1)}% (2*B = ${twoB_mm.toFixed(2)} mm)`,
+          `CM Total Wire Length L = A + 2*B = ${L_mm.toFixed(1)} mm | Bend = ${bendPct.toFixed(1)}% (2*B = ${twoB_mm.toFixed(2)} mm)`,
           `CM Span A = ${A_mm.toFixed(2)} mm | Each Tip B = ${B_mm.toFixed(2)} mm | Z(${fSel.toFixed(2)} MHz) = ${r.toFixed(2)} ${sign} j${Math.abs(x).toFixed(2)} Ohm (SWR ${swr.toFixed(2)}:1)`,
           `CE`,
         ];
@@ -4253,7 +4720,7 @@
         lines.push(`EK`);
         lines.push(`EX 0 1 ${feedSeg} 0 1 0`);
         if (bState.necFreqMode === "sweep") {
-          const fStep = freqs.length > 1 ? freqs[1] - freqs[0] : 0.25;
+          const fStep = freqs.length > 1 ? freqs[1] - freqs[0] : 0.5;
           lines.push(`FR 0 ${numF} 0 0 ${freqs[0].toFixed(2)} ${fStep.toFixed(2)}`);
         } else {
           lines.push(`FR 0 1 0 0 ${fSel.toFixed(4)} 0`);
@@ -4265,18 +4732,21 @@
       }
 
       function updateBentAll() {
+        const li = bState.lIdx;
         const bi = bState.bIdx;
         const fi = bState.fIdx;
+        const ei = eIdx(li, bi);
+        const L_mm = lengths[li];
         const bendPct = bends[bi];
-        const A_mm = aArr[bi];
-        const B_mm = bArr[bi];
-        const twoB_mm = twoBArr[bi];
-        const nc = nCenterArr[bi];
-        const nt = nTipArr[bi];
-        const feedSeg = feedSegArr[bi];
+        const A_mm = aArr[ei];
+        const B_mm = bArr[ei];
+        const twoB_mm = twoBArr[ei];
+        const nc = nCenterArr[ei];
+        const nt = nTipArr[ei];
+        const feedSeg = feedSegArr[ei];
         const f = freqs[fi];
 
-        const curI = idx(bi, fi);
+        const curI = idx(li, bi, fi);
         const r = R[curI];
         const x = X[curI];
         const zMag = Math.hypot(r, x);
@@ -4285,13 +4755,17 @@
 
         const wavelengthMm = 299792.458 / f;
         const halfWaveMm = wavelengthMm / 2;
-        const elecLen = L_CONST_MM / wavelengthMm;
+        const elecLen = L_mm / wavelengthMm;
 
+        lenSlider.value = L_mm;
+        lenInput.value = L_mm;
         bendSlider.value = bendPct;
-        bendInput.value = bendPct.toFixed(1);
+        bendInput.value = bendPct.toFixed(0);
         freqSlider.value = f;
         freqInput.value = f.toFixed(2);
 
+        document.getElementById("bConstLenPill").textContent = `${L_mm} mm`;
+        document.getElementById("bLenDisplay").textContent = `${L_mm} mm`;
         document.getElementById("bBendDisplay").textContent = `${bendPct.toFixed(1)}%`;
         document.getElementById("bSpanADisplay").textContent = `${A_mm.toFixed(1)} mm`;
         document.getElementById("bTipBDisplay").textContent = `${B_mm.toFixed(1)} mm`;
@@ -4301,11 +4775,12 @@
         document.getElementById("bHalfWaveDisplay").textContent = `${halfWaveMm.toFixed(1)} mm`;
         document.getElementById("bElecLenDisplay").textContent = `${elecLen.toFixed(3)} λ`;
 
-        const resInfo = findResonantFreqAtBend(bi);
-        const swrInfo = findMinSwrAcrossFreq(bi);
+        const resInfo = findResonantFreqAt(li, bi);
+        const zeroAtL = findResonantFreqAt(li, 0);
+        const swrInfo = findMinSwrAcrossFreq(li, bi);
 
-        if (resInfo && zeroResInfo) {
-          const df = resInfo.fRes - zeroResInfo.fRes;
+        if (resInfo && zeroAtL) {
+          const df = resInfo.fRes - zeroAtL.fRes;
           document.getElementById("bResShiftLabel").textContent =
             `${df >= 0 ? "+" : ""}${df.toFixed(2)} MHz (R_res ${resInfo.rRes.toFixed(1)} Ω)`;
         } else {
@@ -4330,7 +4805,7 @@
           `<span style="font-weight:500;font-size:0.74rem;color:var(--text-muted)">(|Z| ${zMag.toFixed(1)} Ω, ∠${zPhase >= 0 ? "+" : ""}${zPhase.toFixed(1)}°)</span>`;
         document.getElementById("bImpFreqReadoutRes").innerHTML = resInfo
           ? `<span style="color:var(--res-color);font-weight:600;">● f_res: ${resInfo.fRes.toFixed(2)} MHz</span> (R = ${resInfo.rRes.toFixed(1)} Ω)`
-          : `● f_res (X=0): Outside 134–157 MHz`;
+          : `● f_res (X=0): Outside ${freqs[0]}–${freqs[numF - 1]} MHz`;
 
         document.getElementById("bSwrFreqReadoutMain").innerHTML =
           `VSWR (${f.toFixed(2)} MHz) = <span style="color:${swrColor}">${swrFormatted}</span> ` +
@@ -4347,42 +4822,56 @@
           `z = <span style="color:var(--accent)">${(r / Z0).toFixed(2)} ${sign} j${Math.abs(x / Z0).toFixed(2)}</span>`;
         document.getElementById("bSmithReadoutGamma").innerHTML =
           `|Γ| = <strong>${gMag.toFixed(3)}</strong> ∠ ${gAng >= 0 ? "+" : ""}${gAng.toFixed(1)}°`;
+        document.getElementById("bSmithSub").textContent = `${freqs[0].toFixed(0)}–${freqs[numF - 1].toFixed(0)} MHz`;
+
+        // 2D Map Readout
+        const mapFRes = fResArr[ei];
+        const mapRRes = rResArr[ei];
+        const mapFSwr = fMinSwrArr[ei];
+        const mapSwr = minSwrArr[ei];
+        document.getElementById("bMapSub").textContent = `L=${L_mm} mm · Bend=${bendPct.toFixed(0)}%`;
+        document.getElementById("bMapReadoutRes").innerHTML =
+          `<span style="color:var(--res-color);">● f_res = ${mapFRes != null ? mapFRes.toFixed(2) : "—"} MHz</span> ` +
+          `<span style="color:var(--text-muted);font-weight:500;">(R=${mapRRes != null ? mapRRes.toFixed(1) : "—"} Ω)</span>`;
+        document.getElementById("bMapReadoutSwr").innerHTML =
+          `<span style="color:var(--min-color);font-weight:600;">◆ f_minSWR = ${mapFSwr != null ? mapFSwr.toFixed(2) : "—"} MHz</span> ` +
+          `(${mapSwr != null ? mapSwr.toFixed(2) : "—"}:1)`;
 
         // Live 4nec2 Code Box
-        const fileName = `bent_dipole145_L${Math.round(L_CONST_MM)}_bend${bendPct.toFixed(1)}pct.nec`;
+        const fileName = `bent_dipole145_L${L_mm}_bend${bendPct.toFixed(0)}pct.nec`;
         document.getElementById("bNecFileSub").textContent = fileName;
         document.getElementById("bNecSegSummary").textContent =
           nt > 0
             ? `GW 1 (${nc} segs, feed ${feedSeg}) + GW 2,3 (${nt} segs each) · Total ${nc + 2 * nt} segs`
             : `GW 1 (${nc} segs, feed ${feedSeg}) · Straight Dipole (0% bend)`;
         const necBox = document.getElementById("bNecTextarea");
-        necBox.value = buildNecDeck(bi, fi);
+        necBox.value = buildNecDeck(li, bi, fi);
         necBox.dataset.filename = fileName;
 
         // Bending Physics Callout & Check Table
         let physHtml = "";
         if (bendPct === 0) {
           physHtml =
-            `At <strong>0.0% bend</strong>, the wire is an unbent straight dipole (<strong>A = ${A_mm.toFixed(1)} mm</strong>, <strong>B = 0 mm</strong>) ` +
+            `At <strong>0.0% bend</strong> (L = <strong>${L_mm} mm</strong>), the wire is an unbent straight dipole (<strong>A = ${A_mm.toFixed(1)} mm</strong>, <strong>B = 0 mm</strong>) ` +
             `with resonance at <strong>${resInfo ? resInfo.fRes.toFixed(2) : "—"} MHz</strong> (R_res = <strong>${resInfo ? resInfo.rRes.toFixed(1) : "—"} Ω</strong>). ` +
-            `Drag the bending slider upward to fold the tips 90° while holding wire length <strong>L = ${L_CONST_MM.toFixed(1)} mm</strong> constant.`;
+            `Use the <strong>2D Iso Map</strong> to trace how increasing Bend % shifts resonance upward—and how increasing L brings it right back to 145 MHz.`;
         } else {
           physHtml =
-            `Folding <strong>${bendPct.toFixed(1)}%</strong> of the constant <strong>${L_CONST_MM.toFixed(1)} mm</strong> tube into 90° Moxon tails ` +
-            `(<strong>A = ${A_mm.toFixed(1)} mm</strong>, <strong>B = ${B_mm.toFixed(1)} mm × 2</strong>) shifts free-space resonance upward to ` +
-            `<strong>${resInfo ? resInfo.fRes.toFixed(2) : "—"} MHz</strong> and lowers resonant radiation resistance from <strong>72.1 Ω → ${resInfo ? resInfo.rRes.toFixed(1) : "—"} Ω</strong> ` +
-            `(hitting exact <strong>50 Ω / 1.00:1 VSWR</strong> near <strong>42.0% bend</strong>).`;
+            `At <strong>L = ${L_mm} mm</strong> and <strong>${bendPct.toFixed(0)}% bend</strong> ` +
+            `(<strong>A = ${A_mm.toFixed(1)} mm</strong>, <strong>B = ${B_mm.toFixed(1)} mm × 2</strong>), resonance sits at ` +
+            `<strong>${resInfo ? resInfo.fRes.toFixed(2) : "—"} MHz</strong> (R_res = <strong>${resInfo ? resInfo.rRes.toFixed(1) : "—"} Ω</strong>) ` +
+            `and lowest 50 Ω VSWR is <strong>${swrInfo.exactSwr.toFixed(2)}:1 @ ${swrInfo.exactFreq.toFixed(2)} MHz</strong>.`;
         }
         document.getElementById("bTuningAdvice").innerHTML = physHtml;
 
-        const checkFreqs = [145.0, 149.0, 152.0, 154.25];
+        const checkFreqs = [144.0, 145.0, 146.0, 150.0];
         const cellsZ = [];
         const cellsSwr = [];
         for (const cf of checkFreqs) {
           const cfi = findNearestIdx(freqs, cf);
-          const cr = R[idx(bi, cfi)];
-          const cx = X[idx(bi, cfi)];
-          const cs = SWR[idx(bi, cfi)];
+          const cr = R[idx(li, bi, cfi)];
+          const cx = X[idx(li, bi, cfi)];
+          const cs = SWR[idx(li, bi, cfi)];
           const cSign = cx >= 0 ? "+" : "−";
           cellsZ.push(`<td>${cr.toFixed(1)} ${cSign} j${Math.abs(cx).toFixed(1)}</td>`);
           const col = cs <= 1.5 ? "var(--ok)" : cs <= 2.0 ? "var(--warn)" : "var(--danger)";
@@ -4392,18 +4881,18 @@
           `<tr><td><strong>Z (Ω)</strong></td>${cellsZ.join("")}</tr>` +
           `<tr><td><strong>VSWR</strong></td>${cellsSwr.join("")}</tr>`;
 
-        // Draw SVG Blueprint
         // Geometry rendered by parsing the NEC code currently in the code box (cross-check)
         if (bState.visible.bPanelGeom) {
+          const maxSpanM = (lengths[numL - 1] / 1000) * 1.06;
           const res = window.NecGeom.render(document.getElementById("bGeomSvg"), necBox.value, {
             width: 284, height: 520, originX: 100, originY: 264,
-            spanM: (L_CONST_MM / 1000) * 1.06, drawH: 420, dimX: 30,
-            ghost: bendPct > 0 ? { mode: "outline", lenM: L_CONST_MM / 1000, label: `0% (${L_CONST_MM.toFixed(0)} mm)` } : null,
+            spanM: maxSpanM, drawH: 420, dimX: 30,
+            ghost: bendPct > 0 ? { mode: "outline", lenM: L_mm / 1000, label: `0% (${L_mm} mm)` } : null,
           });
           const sumMm = res.totalLenM * 1000;
-          const lenOk = Math.abs(sumMm - L_CONST_MM) < 0.05;
+          const lenOk = Math.abs(sumMm - L_mm) < 0.05;
           const wsl = document.getElementById("bWireSumLabel");
-          wsl.textContent = `${sumMm.toFixed(1)} mm ${lenOk ? "✓ = L" : `✗ (Δ ${(sumMm - L_CONST_MM).toFixed(2)})`}`;
+          wsl.textContent = `${sumMm.toFixed(1)} mm ${lenOk ? "✓ = L" : `✗ (Δ ${(sumMm - L_mm).toFixed(2)})`}`;
           wsl.style.color = lenOk ? "var(--ok)" : "var(--danger)";
           const expectJn = nt > 0 ? 2 : 0;
           const topoOk = res.feed && res.feed.ok && res.junctions === expectJn && res.openEnds === 2 && !res.warnings.length;
@@ -4424,7 +4913,7 @@
         let impFreqMax = 100;
 
         for (let k = 0; k < numF; k++) {
-          const ii = idx(bi, k);
+          const ii = idx(li, bi, k);
           rFreq[k] = R[ii];
           xFreq[k] = X[ii];
           zFreq[k] = Math.hypot(R[ii], X[ii]);
@@ -4433,13 +4922,16 @@
           impFreqMax = Math.max(impFreqMax, rFreq[k], xFreq[k], bState.showZMag ? zFreq[k] : -Infinity);
         }
 
-        const hasRef = bState.refBIdx !== null && bState.refBIdx !== bi;
+        const refLi = bState.refMode === "zero" ? li : bState.refMode === "lock" && bState.refLIdx !== null ? bState.refLIdx : null;
+        const refBi = bState.refMode === "zero" ? 0 : bState.refMode === "lock" && bState.refBIdx !== null ? bState.refBIdx : null;
+        const hasRef = refLi !== null && refBi !== null && !(refLi === li && refBi === bi);
+        const refLbl = hasRef ? `${lengths[refLi]}mm/${bends[refBi].toFixed(0)}%` : "";
+
         document.getElementById("bLegRefSwr").style.display = hasRef ? "inline-flex" : "none";
         document.getElementById("bImpFreqSub").textContent =
-          `Bend = ${bendPct.toFixed(1)}% (A=${A_mm.toFixed(0)}, B=${B_mm.toFixed(0)} mm)`;
+          `L=${L_mm} mm · Bend=${bendPct.toFixed(0)}% (A=${A_mm.toFixed(0)}, B=${B_mm.toFixed(0)})`;
         document.getElementById("bSwrFreqSub").textContent =
-          `Bend = ${bendPct.toFixed(1)}%` +
-          (hasRef ? ` vs. Ref ${bends[bState.refBIdx].toFixed(1)}%` : "");
+          `L=${L_mm}, Bend=${bendPct.toFixed(0)}%` + (hasRef ? ` vs. ${refLbl}` : "");
 
         if (bState.visible.bPanelImp) {
           const padY = Math.max(15, (impFreqMax - impFreqMin) * 0.08);
@@ -4451,11 +4943,11 @@
             const refR = new Float64Array(numF);
             const refX = new Float64Array(numF);
             for (let k = 0; k < numF; k++) {
-              refR[k] = R[idx(bState.refBIdx, k)];
-              refX[k] = X[idx(bState.refBIdx, k)];
+              refR[k] = R[idx(refLi, refBi, k)];
+              refX[k] = X[idx(refLi, refBi, k)];
             }
             impSeries.push({
-              name: `R_ref (${bends[bState.refBIdx].toFixed(1)}%)`,
+              name: `R_ref (${refLbl})`,
               data: refR,
               color: "rgba(56, 189, 248, 0.36)",
               dash: [4, 4],
@@ -4464,7 +4956,7 @@
               format: (v) => v.toFixed(1) + " Ω",
             });
             impSeries.push({
-              name: `X_ref (${bends[bState.refBIdx].toFixed(1)}%)`,
+              name: `X_ref (${refLbl})`,
               data: refX,
               color: "rgba(251, 191, 36, 0.36)",
               dash: [4, 4],
@@ -4518,7 +5010,7 @@
             trackedPoints: impPoints,
             activeIdx: fi,
             hoverIdx: bState.hoverFreqIdx,
-            formatHoverX: (v) => `f = ${v.toFixed(2)} MHz (Bend = ${bendPct.toFixed(1)}%)`,
+            formatHoverX: (v) => `f = ${v.toFixed(2)} MHz (L=${L_mm}, Bend=${bendPct.toFixed(0)}%)`,
           });
         }
 
@@ -4526,9 +5018,9 @@
           const swrSeries = [];
           if (hasRef) {
             const refSwr = new Float64Array(numF);
-            for (let k = 0; k < numF; k++) refSwr[k] = SWR[idx(bState.refBIdx, k)];
+            for (let k = 0; k < numF; k++) refSwr[k] = SWR[idx(refLi, refBi, k)];
             swrSeries.push({
-              name: `Ref (${bends[bState.refBIdx].toFixed(1)}%)`,
+              name: `Ref (${refLbl})`,
               data: refSwr,
               color: "#94a3b8",
               dash: [5, 4],
@@ -4571,8 +5063,12 @@
             trackedPoints: swrPoints,
             activeIdx: fi,
             hoverIdx: bState.hoverFreqIdx,
-            formatHoverX: (v) => `f = ${v.toFixed(2)} MHz (Bend = ${bendPct.toFixed(1)}%)`,
+            formatHoverX: (v) => `f = ${v.toFixed(2)} MHz (L=${L_mm}, Bend=${bendPct.toFixed(0)}%)`,
           });
+        }
+
+        if (bState.visible.bPanelMap) {
+          draw2DContourMap(document.getElementById("bCanvasMap"));
         }
 
         if (bState.visible.bPanelSmith) {
@@ -4581,6 +5077,20 @@
       }
 
       // Wire Tab 2 Events
+      lenSlider.addEventListener("input", () => setBentLenMm(parseFloat(lenSlider.value)));
+      lenInput.addEventListener("change", () => {
+        const val = parseFloat(lenInput.value);
+        setBentLenMm(Number.isFinite(val) ? val : 960);
+      });
+      document.getElementById("bLenDec").addEventListener("click", () => {
+        setBentLenMm(lengths[Math.max(0, bState.lIdx - 1)]);
+      });
+      document.getElementById("bLenInc").addEventListener("click", () => {
+        setBentLenMm(lengths[Math.min(numL - 1, bState.lIdx + 1)]);
+      });
+      document.getElementById("bLenDec20").addEventListener("click", () => setBentLenMm(lengths[bState.lIdx] - 20));
+      document.getElementById("bLenInc20").addEventListener("click", () => setBentLenMm(lengths[bState.lIdx] + 20));
+
       bendSlider.addEventListener("input", () => setBendPct(parseFloat(bendSlider.value)));
       bendInput.addEventListener("change", () => {
         const val = parseFloat(bendInput.value);
@@ -4603,9 +5113,12 @@
       document.getElementById("bFreqInc").addEventListener("click", () => {
         setBentFreqMhz(freqs[Math.min(numF - 1, bState.fIdx + 1)]);
       });
-      document.getElementById("bFreqDec1").addEventListener("click", () => setBentFreqMhz(freqs[bState.fIdx] - 1.0));
-      document.getElementById("bFreqInc1").addEventListener("click", () => setBentFreqMhz(freqs[bState.fIdx] + 1.0));
+      document.getElementById("bFreqDec1").addEventListener("click", () => setBentFreqMhz(freqs[bState.fIdx] - 5.0));
+      document.getElementById("bFreqInc1").addEventListener("click", () => setBentFreqMhz(freqs[bState.fIdx] + 5.0));
 
+      document.querySelectorAll("[data-blen]").forEach((btn) => {
+        btn.addEventListener("click", () => setBentLenMm(parseFloat(btn.dataset.blen)));
+      });
       document.querySelectorAll("[data-bbend]").forEach((btn) => {
         btn.addEventListener("click", () => setBendPct(parseFloat(btn.dataset.bbend)));
       });
@@ -4613,18 +5126,28 @@
         btn.addEventListener("click", () => setBentFreqMhz(parseFloat(btn.dataset.bfreq)));
       });
 
+      document.getElementById("bBtnResLenAtF").addEventListener("click", () => {
+        bState.lIdx = findBestLenAtBF(bState.bIdx, bState.fIdx).resLi;
+        updateBentAll();
+      });
+
+      document.getElementById("bBtnMinSwrLenAtF").addEventListener("click", () => {
+        bState.lIdx = findBestLenAtBF(bState.bIdx, bState.fIdx).bestLi;
+        updateBentAll();
+      });
+
       document.getElementById("bBtnMinSwrAtF").addEventListener("click", () => {
-        bState.bIdx = findBestBendAtFreq(bState.fIdx).bestBi;
+        bState.bIdx = findBestBendAtLF(bState.lIdx, bState.fIdx).bestBi;
         updateBentAll();
       });
 
       document.getElementById("bBtnJumpMinSwr").addEventListener("click", () => {
-        const info = findMinSwrAcrossFreq(bState.bIdx);
+        const info = findMinSwrAcrossFreq(bState.lIdx, bState.bIdx);
         setBentFreqMhz(freqs[info.bestFi]);
       });
 
       document.getElementById("bBtnJumpResFreq").addEventListener("click", () => {
-        const res = findResonantFreqAtBend(bState.bIdx);
+        const res = findResonantFreqAt(bState.lIdx, bState.bIdx);
         if (res) setBentFreqMhz(res.fRes);
       });
 
@@ -4638,19 +5161,14 @@
       btnTrackSwr.addEventListener("click", () => {
         bState.followMode = bState.followMode === "swr" ? "none" : "swr";
         syncTrackBtns();
-        if (bState.followMode === "swr") {
-          bState.fIdx = findMinSwrAcrossFreq(bState.bIdx).bestFi;
-        }
+        syncFreqToFollowMode();
         updateBentAll();
       });
 
       btnTrackRes.addEventListener("click", () => {
         bState.followMode = bState.followMode === "res" ? "none" : "res";
         syncTrackBtns();
-        if (bState.followMode === "res") {
-          const res = findResonantFreqAtBend(bState.bIdx);
-          if (res) bState.fIdx = findNearestIdx(freqs, res.fRes);
-        }
+        syncFreqToFollowMode();
         updateBentAll();
       });
 
@@ -4658,29 +5176,90 @@
       const btnLockBend = document.getElementById("bBtnLockBend");
 
       function syncRefButtons() {
-        btnRefZero.classList.toggle("active", bState.refBIdx === 0);
-        const isCustomLock = bState.refBIdx !== null && bState.refBIdx !== 0;
-        btnLockBend.classList.toggle("active", isCustomLock);
-        btnLockBend.textContent = isCustomLock
-          ? `Ref: ${bends[bState.refBIdx].toFixed(1)}%`
-          : "Lock Current";
+        btnRefZero.classList.toggle("active", bState.refMode === "zero");
+        const isLock = bState.refMode === "lock" && bState.refLIdx !== null;
+        btnLockBend.classList.toggle("active", isLock);
+        btnLockBend.textContent = isLock
+          ? `Ref: ${lengths[bState.refLIdx]}/${bends[bState.refBIdx].toFixed(0)}%`
+          : "Lock Ref";
       }
 
       btnRefZero.addEventListener("click", () => {
-        bState.refBIdx = bState.refBIdx === 0 ? null : 0;
+        bState.refMode = bState.refMode === "zero" ? "none" : "zero";
         syncRefButtons();
         updateBentAll();
       });
 
       btnLockBend.addEventListener("click", () => {
-        if (bState.refBIdx === bState.bIdx && bState.bIdx !== 0) {
-          bState.refBIdx = null;
+        if (bState.refMode === "lock" && bState.refLIdx === bState.lIdx && bState.refBIdx === bState.bIdx) {
+          bState.refMode = "none";
         } else {
+          bState.refMode = "lock";
+          bState.refLIdx = bState.lIdx;
           bState.refBIdx = bState.bIdx;
         }
         syncRefButtons();
         updateBentAll();
       });
+
+      // 2D Iso Map Controls & Pointer Interaction
+      const btnMapRes = document.getElementById("bMapToggleRes");
+      const btnMapSwr = document.getElementById("bMapToggleSwr");
+      btnMapRes.addEventListener("click", () => {
+        bState.mapShowRes = !bState.mapShowRes;
+        btnMapRes.classList.toggle("active", bState.mapShowRes);
+        updateBentAll();
+      });
+      btnMapSwr.addEventListener("click", () => {
+        bState.mapShowSwr = !bState.mapShowSwr;
+        btnMapSwr.classList.toggle("active", bState.mapShowSwr);
+        updateBentAll();
+      });
+      document.getElementById("bMapBgSelect").addEventListener("change", (e) => {
+        bState.mapBgMode = e.target.value;
+        updateBentAll();
+      });
+
+      (function bindBentMap() {
+        const canvas = document.getElementById("bCanvasMap");
+        let dragging = false;
+        function getCellFromEvent(e) {
+          const box = canvas._mapBox;
+          if (!box) return null;
+          const rect = canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          if (mx < box.pad.left || mx > box.pad.left + box.pw || my < box.pad.top || my > box.pad.top + box.ph) {
+            return null;
+          }
+          const rx = (mx - box.pad.left) / box.pw;
+          const ry = 1 - (my - box.pad.top) / box.ph;
+          const lVal = box.lMin + rx * (box.lMax - box.lMin);
+          const bVal = box.bMin + ry * (box.bMax - box.bMin);
+          return { li: findNearestIdx(lengths, lVal), bi: findNearestIdx(bends, bVal) };
+        }
+        canvas.addEventListener("mousedown", (e) => {
+          const cell = getCellFromEvent(e);
+          if (cell) {
+            dragging = true;
+            setBentLenAndBend(lengths[cell.li], bends[cell.bi]);
+          }
+        });
+        window.addEventListener("mouseup", () => { dragging = false; });
+        canvas.addEventListener("mousemove", (e) => {
+          const cell = getCellFromEvent(e);
+          bState.mapHover = cell;
+          if (dragging && cell) {
+            setBentLenAndBend(lengths[cell.li], bends[cell.bi]);
+          } else {
+            updateBentAll();
+          }
+        });
+        canvas.addEventListener("mouseleave", () => {
+          bState.mapHover = null;
+          updateBentAll();
+        });
+      })();
 
       const btnZMag = document.getElementById("bBtnToggleZMag");
       btnZMag.addEventListener("click", () => {

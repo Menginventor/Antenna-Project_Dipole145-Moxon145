@@ -39,11 +39,11 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 - **Frequency Sweep ($f$):** $134\text{ MHz}$ to $157\text{ MHz}$ ($0.25\text{ MHz}$ step)
 - **Outputs Visualized:** Live-scaled Vertical Dipole geometry, Input Impedance ($R, X, |Z|$) with Zero-Reactance ($X = 0$) resonance point tracking, $50\ \Omega$ VSWR with Lowest-SWR point tracking, and interactive Normalized $50\ \Omega$ Smith Chart with auto-layout show/hide panel controls
 
-### 2. Bent-Tip Dipole / Moxon Driven Element (Constant Wire Length, Free Space)
-- **Constant Total Wire Length ($L = A + 2B$):** $961.0\text{ mm}$ ($3/8\text{"}$ / $9.525\text{ mm}$ OD aluminum tube)
-- **Tip Bending Sweep ($2B / L$):** $0.0\%$ to $50.0\%$ of total length ($0.5\%$ step; each $90^\circ$ bent tail $B = 0\%$ to $25\%$ of $L$, straight driven span $A = L - 2B$)
-- **Frequency Sweep ($f$):** $134\text{ MHz}$ to $157\text{ MHz}$ ($0.25\text{ MHz}$ step)
-- **Outputs Visualized:** True-scale C-shape bent-tip blueprint with unbent $0\%$ ghost reference, Input Impedance ($R, X, |Z|$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart with $0\%$ baseline comparison, and live **4nec2 `.nec` simulation code generator** (`SY` parametric or numeric `GW` cards) with one-click copy and `.nec` download
+### 2. Bent-Tip Dipole / Moxon Driven Element (2D `L × Bend%` Sweep, Free Space)
+- **Total Wire Length Sweep ($L = A + 2B$):** $880\text{ mm}$ to $1120\text{ mm}$ ($4\text{ mm}$ step $\rightarrow 61$ lengths; $3/8\text{"}$ / $9.525\text{ mm}$ OD aluminum tube)
+- **Tip Bending Sweep ($2B / L$):** $0.0\%$ to $50.0\%$ of total length ($1.0\%$ step $\rightarrow 51$ ratios; each $90^\circ$ bent tail $B = 0\%$ to $25\%$ of $L$, straight driven span $A = L - 2B$)
+- **Frequency Sweep ($f$):** $122.0\text{ MHz}$ to $172.0\text{ MHz}$ ($0.5\text{ MHz}$ step $\rightarrow 101$ frequencies; $314,211$ 4nec2 points)
+- **Outputs Visualized:** Length & bend-ratio sliders, NEC-parsed C-shape blueprint with $0\%$ unbent ghost reference, Input Impedance ($R, X, |Z|$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart, **2D $L \times \text{Bent Ratio}$ Map** tracking both **iso-resonant frequency ($f_{\text{res}}$)** and **iso-minimum-VSWR frequency ($f_{\text{min SWR}}$)** contour lines, and live **4nec2 `.nec` code box** (`Stored LUT`, `SY` parametric, or numeric `GW` cards) with copy and `.nec` download
 
 ## Project Structure
 
