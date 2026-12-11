@@ -5,11 +5,11 @@ in Free Space across both Total Wire Length (L) and Bent Ratio (2B / L).
 
 Geometry (symmetric C-shape in X-Z plane, vertical polarization along Z):
   - Total wire length L : 880 mm to 1120 mm (step 4 mm -> 61 lengths)
-  - Bending ratio 2B/L  : 0.0% to 50.0% (step 1.0% -> 51 bend percentages)
+  - Bending ratio 2B/L  : 0.0% to 90.0% (step 1.0% -> 91 bend percentages)
   - Center straight A   : A = L * (1 - bend_pct / 100), along Z from -A/2 to +A/2
   - Each 90-deg tip B   : B = (L - A) / 2 = L * (bend_pct / 200), bent toward +X at Z = +A/2 and -A/2
   - Frequency sweep f   : 122.0 MHz to 172.0 MHz (step 0.5 MHz -> 101 frequencies)
-  - Total 2D grid       : 61 x 51 = 3,111 geometries (314,211 NEC-2 points)
+  - Total 2D grid       : 61 x 91 = 5,551 geometries (560,651 NEC-2 points)
 
 Every (L, bend_pct) entry executes its exact standalone NEC-2 deck through
 `nec2dxs1K5.exe`, tracks both the zero-reactance resonant frequency (f_res)
@@ -49,8 +49,8 @@ L_MAX_MM = 1120
 L_STEP_MM = 4                              # 61 lengths (includes 960, 968, 1000, 1028 mm)
 
 BEND_MIN_PCT = 0.0
-BEND_MAX_PCT = 50.0
-BEND_STEP_PCT = 1.0                        # 51 bends (0%..50%)
+BEND_MAX_PCT = 90.0
+BEND_STEP_PCT = 1.0                        # 91 bends (0%..90%)
 
 F_START_MHZ = 122.0
 F_END_MHZ = 172.0

@@ -850,6 +850,39 @@
     .plots-stage.layout-bent-6 > #bPanelNec { grid-column: 3; grid-row: 1; }
     .plots-stage.layout-bent-6 > #bPanelDiag { grid-column: 3; grid-row: 2; }
 
+    /* 2-Element Dipole Tab Layouts */
+    .plots-stage.layout-two-4 {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-two-4 > #ePanelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-two-4 > #ePanelCurr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-two-4 > #ePanelPat { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-two-4 > #ePanelSwr { grid-column: 2; grid-row: 2; }
+
+    .plots-stage.layout-two-5 {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, 0.92fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-two-5 > #ePanelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-two-5 > #ePanelSwr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-two-5 > #ePanelCurr { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-two-5 > #ePanelPat { grid-column: 2; grid-row: 2; }
+    .plots-stage.layout-two-5 > #ePanelNec { grid-column: 3; grid-row: 1 / span 2; }
+
+    .role-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      vertical-align: middle;
+    }
+    .role-dir { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); }
+    .role-ref { background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .role-eq  { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.45); }
+
     .nec-code-wrap {
       flex: 1;
       min-height: 0;
@@ -900,6 +933,10 @@
         <button class="tab-btn" id="tabBtnBent" data-tab-target="tabViewBent" type="button">
           2 · Bent-Tip Dipole (Moxon Driven)
           <span class="tab-pill-tag">L × Bend 2D Map + NEC Export</span>
+        </button>
+        <button class="tab-btn" id="tabBtnTwoElem" data-tab-target="tabViewTwoElem" type="button">
+          3 · 2-Element Dipole
+          <span class="tab-pill-tag">Driven + Passive · Pattern &amp; Currents</span>
         </button>
       </div>
       <span class="tab-nav-hint">3/8" (9.525 mm OD) Al Tube · 4nec2 Double-Precision MoM</span>
@@ -1188,7 +1225,7 @@
             E26BYK Bent-Tip Dipole (Moxon Driven)
             <span class="badge">4nec2 2D</span>
           </h1>
-          <span class="subtitle">L = <strong style="color:var(--text)" id="bConstLenPill">960 mm</strong> (A + 2B) · Bend 0–50% · 3/8" Al Tube · <span id="bGridCountPill">314,211 pts</span></span>
+          <span class="subtitle">L = <strong style="color:var(--text)" id="bConstLenPill">960 mm</strong> (A + 2B) · Bend 0–90% · 3/8" Al Tube · <span id="bGridCountPill">560,651 pts</span></span>
         </div>
 
         <div class="view-toolbar">
@@ -1254,7 +1291,7 @@
           </div>
         </div>
 
-        <!-- Bending Length Percentage Slider (0% to 50% of Total Length L) -->
+        <!-- Bending Length Percentage Slider (0% to 90% of Total Length L) -->
         <div class="panel">
           <div class="control-header">
             <span class="control-label">Bent Ratio (2B / L)</span>
@@ -1264,18 +1301,18 @@
           <div class="slider-row">
             <button class="step-btn" id="bBendDec5" title="-5.0%">-5%</button>
             <button class="step-btn" id="bBendDec" title="-1.0%">-1%</button>
-            <input type="range" id="bBendSlider" min="0" max="50" step="1" value="22" />
+            <input type="range" id="bBendSlider" min="0" max="90" step="1" value="22" />
             <button class="step-btn" id="bBendInc" title="+1.0%">+1%</button>
             <button class="step-btn" id="bBendInc5" title="+5.0%">+5%</button>
-            <input type="number" id="bBendInput" class="num-input" min="0" max="50" step="1" value="22.0" />
+            <input type="number" id="bBendInput" class="num-input" min="0" max="90" step="1" value="22.0" />
           </div>
           <div class="presets-row">
             <span>Presets:</span>
             <button class="preset-btn" data-bbend="0">0%</button>
-            <button class="preset-btn" data-bbend="15">15%</button>
             <button class="preset-btn" data-bbend="22">22% (Moxon)</button>
             <button class="preset-btn" data-bbend="42">42% (50 Ω)</button>
-            <button class="preset-btn" data-bbend="50">50%</button>
+            <button class="preset-btn" data-bbend="70">70%</button>
+            <button class="preset-btn" data-bbend="90">90%</button>
             <button class="preset-btn" id="bBtnMinSwrAtF" title="Find bend % with lowest SWR at current L &amp; f">Bend_swr @ f</button>
           </div>
         </div>
@@ -1541,10 +1578,324 @@
         </div>
       </section>
     </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: 2-ELEMENT PARASITIC DIPOLE (DRIVEN L1 + PASSIVE L2, SPACING D) -->
+    <!-- ===================================================================== -->
+    <div class="tab-view" id="tabViewTwoElem">
+      <div id="eErrorBanner" class="error-banner"></div>
+
+      <!-- Header + Show/Hide Panels & Auto-Layout Bar -->
+      <header>
+        <div class="title-group">
+          <h1>
+            E26BYK 2-Element Dipole
+            <span class="badge">4nec2 3D</span>
+          </h1>
+          <span class="subtitle">Driven L1 + Passive L2 · Spacing D · 3/8" Al Tube · <span id="eGridCountPill">121,275 pts</span></span>
+        </div>
+
+        <div class="view-toolbar">
+          <span class="toolbar-label">Panels:</span>
+          <button class="toggle-pill active" data-epanel="ePanelGeom">
+            <span class="check-box">✓</span>Geometry
+          </button>
+          <button class="toggle-pill active" data-epanel="ePanelImp">
+            <span class="check-box">✓</span>Impedance &amp; R
+          </button>
+          <button class="toggle-pill active" data-epanel="ePanelCurr">
+            <span class="check-box">✓</span>Currents &amp; Phase
+          </button>
+          <button class="toggle-pill active" data-epanel="ePanelPat">
+            <span class="check-box">✓</span>Radiation Pattern
+          </button>
+          <button class="toggle-pill active" data-epanel="ePanelSwr">
+            <span class="check-box">✓</span>VSWR
+          </button>
+          <button class="toggle-pill" data-epanel="ePanelNec">
+            <span class="check-box">✓</span>4nec2 Code
+          </button>
+
+          <span class="toolbar-divider"></span>
+          <span class="toolbar-label">Layout:</span>
+          <select id="eLayoutModeSelect" class="layout-select" title="Choose panel arrangement">
+            <option value="auto" selected>Auto Fit</option>
+            <option value="columns">Side-by-Side Row</option>
+            <option value="stack">Vertical Stack</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Compact 4-Column Controls: Driven L1, Passive L2, Spacing D, Frequency & Tracking -->
+      <section class="controls-grid-4">
+        <!-- Driven Element Length (L1) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Driven Length (L₁)</span>
+            <span class="control-meta">GW1 @ X=0 · <strong id="eL1LamDisplay">0.464 λ</strong></span>
+            <span class="control-value" id="eL1Display">960 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="eL1Dec40" title="-40 mm">-40</button>
+            <button class="step-btn" id="eL1Dec" title="-20 mm">-20</button>
+            <input type="range" id="eL1Slider" min="860" max="1060" step="20" value="960" />
+            <button class="step-btn" id="eL1Inc" title="+20 mm">+20</button>
+            <button class="step-btn" id="eL1Inc40" title="+40 mm">+40</button>
+            <input type="number" id="eL1Input" class="num-input" min="860" max="1060" step="20" value="960" />
+          </div>
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button class="preset-btn" data-el1="900">900</button>
+            <button class="preset-btn" data-el1="940">940</button>
+            <button class="preset-btn" data-el1="960">960</button>
+            <button class="preset-btn" data-el1="1000">1000</button>
+            <button class="preset-btn" id="eBtnResL1AtF" title="Find L1 where X = 0 at current L2, D, f">L₁_res @ f</button>
+          </div>
+        </div>
+
+        <!-- Passive Element Length (L2) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Passive Length (L₂) <span id="eRoleBadge" class="role-badge role-ref">Reflector</span></span>
+            <span class="control-meta">GW2 @ +D · <strong id="eL2RatioDisplay">+6.3%</strong></span>
+            <span class="control-value" id="eL2Display">1020 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="eL2Dec40" title="-40 mm">-40</button>
+            <button class="step-btn" id="eL2Dec" title="-20 mm">-20</button>
+            <input type="range" id="eL2Slider" min="820" max="1100" step="20" value="1020" />
+            <button class="step-btn" id="eL2Inc" title="+20 mm">+20</button>
+            <button class="step-btn" id="eL2Inc40" title="+40 mm">+40</button>
+            <input type="number" id="eL2Input" class="num-input" min="820" max="1100" step="20" value="1020" />
+          </div>
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button class="preset-btn" data-el2="880">880 (Dir)</button>
+            <button class="preset-btn" data-el2="960">960 (Eq)</button>
+            <button class="preset-btn" data-el2="1020">1020 (Ref)</button>
+            <button class="preset-btn" id="eBtnMaxGainL2" title="Find L2 with highest max gain at current L1, D, f">Max Gain</button>
+            <button class="preset-btn" id="eBtnMaxFbL2" title="Find L2 with highest F/B ratio at current L1, D, f">Max F/B</button>
+          </div>
+        </div>
+
+        <!-- Element Spacing (D) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Element Spacing (D)</span>
+            <span class="control-meta">Electrical: <strong id="eDLamDisplay">0.121 λ</strong></span>
+            <span class="control-value" id="eDDisplay">250 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="eDDec50" title="-50 mm">-50</button>
+            <button class="step-btn" id="eDDec" title="-25 mm">-25</button>
+            <input type="range" id="eDSlider" min="100" max="600" step="25" value="250" />
+            <button class="step-btn" id="eDInc" title="+25 mm">+25</button>
+            <button class="step-btn" id="eDInc50" title="+50 mm">+50</button>
+            <input type="number" id="eDInput" class="num-input" min="100" max="600" step="25" value="250" />
+          </div>
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button class="preset-btn" data-ed="150">150</button>
+            <button class="preset-btn" data-ed="250">250 (0.12λ)</button>
+            <button class="preset-btn" data-ed="300">300 (0.15λ)</button>
+            <button class="preset-btn" data-ed="400">400 (0.20λ)</button>
+            <button class="preset-btn" data-ed="525">525 (λ/4)</button>
+          </div>
+        </div>
+
+        <!-- Frequency & Tracking Options -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Frequency (f)</span>
+            <span class="control-meta">f_res: <strong id="eHeaderFresDisplay">—</strong></span>
+            <span class="control-value" id="eFreqDisplay">145.0 MHz</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="eFreqDec5" title="-5 MHz">-5</button>
+            <button class="step-btn" id="eFreqDec" title="-1 MHz">-1</button>
+            <input type="range" id="eFreqSlider" min="130" max="164" step="1" value="145" />
+            <button class="step-btn" id="eFreqInc" title="+1 MHz">+1</button>
+            <button class="step-btn" id="eFreqInc5" title="+5 MHz">+5</button>
+            <input type="number" id="eFreqInput" class="num-input" min="130" max="164" step="1" value="145" />
+          </div>
+          <div class="presets-row">
+            <button class="preset-btn" data-efreq="145">145</button>
+            <button class="preset-btn" id="eBtnJumpRes">● f_res</button>
+            <button class="action-btn res-btn" id="eBtnFollowRes" title="Auto-follow resonant frequency (X=0)">Follow f_res</button>
+            <button class="action-btn" id="eBtnToggleZMag">|Z|</button>
+            <button class="action-btn active" id="eBtnSwrZoom">SWR 5:1</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Single-Screen Workspace Stage -->
+      <section class="workspace-stage">
+        <!-- Left Dock: 2-Element Geometry & Current Vectors -->
+        <div class="dipole-card bent-geom-card" id="ePanelGeom">
+          <div class="card-top-bar" style="margin-bottom:2px;">
+            <div>
+              <div class="plot-title">2-Element Geometry</div>
+              <div class="plot-subtitle">Driven (X=0) + Passive (X=+D)</div>
+            </div>
+            <button class="hide-btn" data-ehide="ePanelGeom" title="Hide Geometry">✕</button>
+          </div>
+
+          <div class="dipole-svg-wrap">
+            <svg id="eGeomSvg" viewBox="0 0 284 520" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <div class="dipole-footer">
+            <div class="dipole-footer-row">
+              <span>f_res (X=0) / R_res:</span>
+              <strong id="eGeomFresLabel" style="color:var(--res-color);">—</strong>
+            </div>
+            <div class="dipole-footer-row">
+              <span>Current |I₂|/|I₁| &amp; Δφ:</span>
+              <strong id="eGeomCurrLabel" style="color:var(--accent);">—</strong>
+            </div>
+            <div class="dipole-footer-row">
+              <span>Max Gain / F/B Ratio:</span>
+              <strong id="eGeomGainLabel" style="color:var(--ok);">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty Fallback -->
+        <div class="empty-stage" id="eEmptyStage">
+          <span>All panels are currently hidden.</span>
+          <button class="action-btn active" id="eBtnRestoreDefault">Restore Default View</button>
+        </div>
+
+        <!-- Right Dynamic Auto-Layout Stage -->
+        <div class="plots-stage layout-two-4" id="ePlotsStage">
+          <!-- Plot 1: Impedance & Resistance vs Frequency -->
+          <div class="plot-card" id="ePanelImp">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Impedance &amp; Resistance vs. f</span>
+                <span class="plot-subtitle" id="eImpSub">L₁=960, L₂=1020, D=250 mm</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:var(--r-color)"></span>R (Ω)</span>
+                  <span class="legend-item"><span class="swatch" style="background:var(--x-color)"></span>X (Ω)</span>
+                  <span class="legend-item" id="eLegZMag" style="display:none;"><span class="swatch" style="background:var(--z-color)"></span>|Z|</span>
+                  <span class="legend-item" style="color:#fef08a;">● f_res</span>
+                </div>
+                <button class="hide-btn" data-ehide="ePanelImp" title="Hide Impedance Plot">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="eImpReadoutMain">Z = —</span>
+              <span class="readout-secondary" id="eImpReadoutRes">● f_res: —</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="eCanvasImp"></canvas>
+            </div>
+          </div>
+
+          <!-- Plot 2: Radiation Pattern (H-Plane Polar) -->
+          <div class="plot-card" id="ePanelPat">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Radiation Pattern (H-Plane, θ=90°)</span>
+                <span class="plot-subtitle" id="ePatSub">f = 145.0 MHz</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Gain (dBi)</span>
+                  <span class="legend-item"><span class="swatch" style="background:rgba(251,191,36,0.6)"></span>2.15 dBi</span>
+                </div>
+                <button class="hide-btn" data-ehide="ePanelPat" title="Hide Radiation Pattern">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="ePatReadoutMain">Max Gain = —</span>
+              <span class="readout-secondary" id="ePatReadoutFb">F/B = —</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="eCanvasPat"></canvas>
+            </div>
+          </div>
+
+          <!-- Plot 3: Element Currents (Magnitude & Phase Shift) -->
+          <div class="plot-card" id="ePanelCurr">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Element Currents &amp; Phase Shift</span>
+                <span class="plot-subtitle" id="eCurrSub">Center Segments (1 V Exc.)</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|I₁| (mA)</span>
+                  <span class="legend-item"><span class="swatch" style="background:#fbbf24"></span>|I₂| (mA)</span>
+                  <span class="legend-item"><span class="swatch" style="background:#f472b6"></span>Δφ (°)</span>
+                </div>
+                <button class="hide-btn" data-ehide="ePanelCurr" title="Hide Currents Plot">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="eCurrReadoutMain">|I₁| = — · |I₂| = —</span>
+              <span class="readout-secondary" id="eCurrReadoutPhase">Δφ = —</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="eCanvasCurr"></canvas>
+            </div>
+          </div>
+
+          <!-- Plot 4: VSWR (50 Ω) vs Frequency -->
+          <div class="plot-card" id="ePanelSwr">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">VSWR (50 Ω) vs. Frequency</span>
+                <span class="plot-subtitle" id="eSwrSub">Z₀ = 50 Ω</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:var(--swr-color)"></span>VSWR</span>
+                  <span class="legend-item" style="color:#fbcfe8;">◆ Min SWR</span>
+                </div>
+                <button class="hide-btn" data-ehide="ePanelSwr" title="Hide VSWR Plot">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="eSwrReadoutMain">VSWR = —</span>
+              <span class="readout-secondary" id="eSwrReadoutMin">◆ Min SWR: —</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="eCanvasSwr"></canvas>
+            </div>
+          </div>
+
+          <!-- Panel 5 (Toggleable): 4nec2 Code Box -->
+          <div class="plot-card hidden-panel" id="ePanelNec">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">4nec2 Simulation Code (.nec)</span>
+                <span class="plot-subtitle" id="eNecFileSub">two_elem_dipole145.nec</span>
+              </div>
+              <div class="card-right-head">
+                <button class="action-btn active" id="eBtnCopyNec" type="button">Copy NEC</button>
+                <button class="action-btn" id="eBtnDownloadNec" type="button">Save .nec</button>
+                <button class="hide-btn" data-ehide="ePanelNec" title="Hide 4nec2 Code">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="eNecSummary" style="font-size:0.76rem;">GW 1 (21 seg, EX S11) + GW 2 (21 seg, passive)</span>
+              <span class="readout-secondary">Exact simulated NEC-2 deck</span>
+            </div>
+            <div class="nec-code-wrap">
+              <textarea id="eNecTextarea" class="nec-textarea" readonly spellcheck="false" aria-label="4nec2 2-element NEC code"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script src="data/dipole145_freespace_lut.js"></script>
   <script src="data/bent_dipole145_freespace_lut.js"></script>
+  <script src="data/two_elem_dipole145_freespace_lut.js"></script>
   <script>
     // =========================================================================
     // SHARED: JSON LUT NORMALIZER + NEC-2 DECK PARSER & SVG GEOMETRY RENDERER
@@ -3375,11 +3726,14 @@
         tabViews.forEach((v) => v.classList.toggle("active", v.id === targetId));
         if (targetId === "tabViewBent") {
           history.replaceState(null, "", "#bent");
+        } else if (targetId === "tabViewTwoElem") {
+          history.replaceState(null, "", "#2elem");
         } else {
           history.replaceState(null, "", window.location.pathname + window.location.search);
         }
         requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
       }
+      window.__switchAntennaTab = switchTab;
 
       tabBtns.forEach((btn) => {
         btn.addEventListener("click", () => switchTab(btn.dataset.tabTarget));
@@ -4406,7 +4760,8 @@
         ctx.font = "10.5px -apple-system, Segoe UI, sans-serif";
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        for (let b = 0; b <= 50; b += 10) {
+        const bStep = niceStep(bMax - bMin, Math.max(4, Math.min(10, Math.floor(ph / 26))));
+        for (let b = Math.ceil(bMin / bStep) * bStep; b <= bMax + 1e-6; b += bStep) {
           const py = bToPx(b);
           ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
           ctx.lineWidth = 1;
@@ -4415,7 +4770,7 @@
           ctx.lineTo(pad.left + pw, py);
           ctx.stroke();
           ctx.fillStyle = "#8fa1c7";
-          ctx.fillText(b + "%", pad.left - 5, py);
+          ctx.fillText(Math.round(b) + "%", pad.left - 5, py);
         }
 
         ctx.textAlign = "center";
@@ -5415,6 +5770,1142 @@
 
       if (window.location.hash === "#bent") {
         switchTab("tabViewBent");
+      }
+    })();
+
+    // =========================================================================
+    // TAB 3: 2-ELEMENT PARASITIC DIPOLE (DRIVEN L1 + PASSIVE L2, SPACING D)
+    // =========================================================================
+    (function () {
+      const ELUT = window.TWO_ELEM_DIPOLE145_FREESPACE_LUT;
+      const errBanner = document.getElementById("eErrorBanner");
+      if (!ELUT || !Array.isArray(ELUT.entries)) {
+        errBanner.style.display = "block";
+        errBanner.textContent =
+          "Lookup table data/two_elem_dipole145_freespace_lut.js not found. Run `python scripts/sweep_two_elem_dipole_freespace.py` first.";
+        if (window.location.hash === "#2elem" && window.__switchAntennaTab) {
+          window.__switchAntennaTab("tabViewTwoElem");
+        }
+        return;
+      }
+
+      const l1Arr = ELUT.l1_mm;
+      const l2Arr = ELUT.l2_mm;
+      const dArr = ELUT.d_mm;
+      const freqs = ELUT.freqs_mhz;
+      const phis = ELUT.phis_deg;
+      const nL1 = l1Arr.length;
+      const nL2 = l2Arr.length;
+      const nD = dArr.length;
+      const nF = freqs.length;
+      const nP = phis.length;
+      const nE = ELUT.entries.length;
+      const Z0 = ELUT.meta.z0_ohm || 50.0;
+      const rScale = ELUT.meta.scale || 100;
+      const iScale = ELUT.meta.current_scale || 100;
+      const phScale = ELUT.meta.phase_scale || 10;
+      const patScale = ELUT.meta.pattern_scale || 10;
+
+      // Flatten into typed arrays for zero-latency slider interaction
+      const R = new Float32Array(nE * nF);
+      const X = new Float32Array(nE * nF);
+      const SWR = new Float32Array(nE * nF);
+      const I1M = new Float32Array(nE * nF);
+      const I1P = new Float32Array(nE * nF);
+      const I2M = new Float32Array(nE * nF);
+      const I2P = new Float32Array(nE * nF);
+      const PAT = new Float32Array(nE * nF * nP);
+      const FRES = new Array(nE);
+      const RRES = new Array(nE);
+      const NEC = new Array(nE);
+
+      for (let e = 0; e < nE; e++) {
+        const ent = ELUT.entries[e];
+        FRES[e] = ent.f_res_mhz;
+        RRES[e] = ent.r_res_ohm;
+        NEC[e] = ent.nec_code || "";
+        const baseF = e * nF;
+        for (let fi = 0; fi < nF; fi++) {
+          const r = ent.r_x100[fi] / rScale;
+          const x = ent.x_x100[fi] / rScale;
+          R[baseF + fi] = r;
+          X[baseF + fi] = x;
+          const num = Math.hypot(r - Z0, x);
+          const den = Math.hypot(r + Z0, x);
+          const g = den > 0 ? num / den : 1;
+          SWR[baseF + fi] = g >= 0.998 ? 999 : (1 + g) / (1 - g);
+          I1M[baseF + fi] = ent.i1_ma_x100[fi] / iScale;
+          I1P[baseF + fi] = ent.i1_ph_x10[fi] / phScale;
+          I2M[baseF + fi] = ent.i2_ma_x100[fi] / iScale;
+          I2P[baseF + fi] = ent.i2_ph_x10[fi] / phScale;
+        }
+        const baseP = e * nF * nP;
+        const pSrc = ent.pat_x10;
+        for (let k = 0; k < nF * nP; k++) {
+          PAT[baseP + k] = pSrc[k] / patScale;
+        }
+      }
+
+      document.getElementById("eGridCountPill").textContent = (nE * nF).toLocaleString() + " pts";
+
+      function findNearestIdx(arr, val) {
+        let best = 0;
+        let bestDiff = Infinity;
+        for (let i = 0; i < arr.length; i++) {
+          const d = Math.abs(arr[i] - val);
+          if (d < bestDiff) {
+            bestDiff = d;
+            best = i;
+          }
+        }
+        return best;
+      }
+
+      function wrapDeg180(deg) {
+        let d = ((deg + 180) % 360 + 360) % 360 - 180;
+        return d;
+      }
+
+      const eIdx = (i1, i2, id) => (i1 * nL2 + i2) * nD + id;
+      const fIdx3 = (e, fi) => e * nF + fi;
+      const pIdx = (e, fi, pi) => (e * nF + fi) * nP + pi;
+
+      const eState = {
+        i1: findNearestIdx(l1Arr, 960),
+        i2: findNearestIdx(l2Arr, 1020),
+        id: findNearestIdx(dArr, 250),
+        fi: findNearestIdx(freqs, 145),
+        followRes: false,
+        showZMag: false,
+        swrMaxY: 5.0,
+        hoverFi: null,
+        hoverPhiDeg: null,
+        layoutMode: "auto",
+        visible: {
+          ePanelGeom: true,
+          ePanelImp: true,
+          ePanelCurr: true,
+          ePanelPat: true,
+          ePanelSwr: true,
+          ePanelNec: false,
+        },
+      };
+
+      function getResInfo(e) {
+        for (let fi = 0; fi < nF - 1; fi++) {
+          const x1 = X[fIdx3(e, fi)];
+          const x2 = X[fIdx3(e, fi + 1)];
+          if (x1 <= 0 && x2 >= 0) {
+            const t = Math.abs(x2 - x1) > 1e-9 ? -x1 / (x2 - x1) : 0;
+            const fRes = freqs[fi] + t * (freqs[fi + 1] - freqs[fi]);
+            const rRes = R[fIdx3(e, fi)] + t * (R[fIdx3(e, fi + 1)] - R[fIdx3(e, fi)]);
+            if (rRes < 350) return { fRes, rRes };
+          }
+        }
+        return null;
+      }
+
+      function getMinSwrInfo(e) {
+        let bestFi = 0;
+        let bestS = Infinity;
+        for (let fi = 0; fi < nF; fi++) {
+          const s = SWR[fIdx3(e, fi)];
+          if (s < bestS) { bestS = s; bestFi = fi; }
+        }
+        let exactF = freqs[bestFi];
+        let exactS = bestS;
+        const isEdge = bestFi === 0 || bestFi === nF - 1;
+        if (!isEdge) {
+          const y1 = SWR[fIdx3(e, bestFi - 1)], y2 = bestS, y3 = SWR[fIdx3(e, bestFi + 1)];
+          const denom = y1 - 2 * y2 + y3;
+          if (Math.abs(denom) > 1e-9) {
+            const d = 0.5 * (y1 - y3) / denom;
+            if (Math.abs(d) <= 1) {
+              exactF = freqs[bestFi] + d * (freqs[1] - freqs[0]);
+              exactS = y2 - 0.25 * (y1 - y3) * d;
+            }
+          }
+        }
+        return { bestFi, minSwr: bestS, minFreq: freqs[bestFi], exactF, exactS, isEdge };
+      }
+
+      function getPatternMetrics(e, fi) {
+        const gPlusX = PAT[pIdx(e, fi, 0)];          // phi = 0 deg (+X, toward passive)
+        const gMinusX = PAT[pIdx(e, fi, nP - 1)];    // phi = 180 deg (-X, away from passive)
+        let maxG = -999;
+        let maxPi = 0;
+        for (let pi = 0; pi < nP; pi++) {
+          const g = PAT[pIdx(e, fi, pi)];
+          if (g > maxG) { maxG = g; maxPi = pi; }
+        }
+        const mainDir = gPlusX >= gMinusX ? "+X" : "−X";
+        const fbDb = Math.abs(gPlusX - gMinusX);
+
+        // Estimate -3 dB half-power beamwidth from main lobe (0 deg or 180 deg)
+        const thresh = maxG - 3.0;
+        let bw3 = null;
+        if (maxPi === 0) {
+          for (let pi = 0; pi < nP - 1; pi++) {
+            const g1 = PAT[pIdx(e, fi, pi)], g2 = PAT[pIdx(e, fi, pi + 1)];
+            if (g1 >= thresh && g2 < thresh) {
+              const t = (g1 - thresh) / Math.max(1e-6, g1 - g2);
+              bw3 = 2 * (phis[pi] + t * (phis[pi + 1] - phis[pi]));
+              break;
+            }
+          }
+        } else if (maxPi === nP - 1) {
+          for (let pi = nP - 1; pi > 0; pi--) {
+            const g1 = PAT[pIdx(e, fi, pi)], g2 = PAT[pIdx(e, fi, pi - 1)];
+            if (g1 >= thresh && g2 < thresh) {
+              const t = (g1 - thresh) / Math.max(1e-6, g1 - g2);
+              bw3 = 2 * ((180 - phis[pi]) + t * (phis[pi] - phis[pi - 1]));
+              break;
+            }
+          }
+        }
+        return { maxG, maxPhi: phis[maxPi], gPlusX, gMinusX, mainDir, fbDb, bw3 };
+      }
+
+      // Sliders & Inputs
+      const l1Slider = document.getElementById("eL1Slider");
+      const l1Input = document.getElementById("eL1Input");
+      const l2Slider = document.getElementById("eL2Slider");
+      const l2Input = document.getElementById("eL2Input");
+      const dSlider = document.getElementById("eDSlider");
+      const dInput = document.getElementById("eDInput");
+      const fSlider = document.getElementById("eFreqSlider");
+      const fInput = document.getElementById("eFreqInput");
+
+      function syncRangeBounds(sl, inp, arr) {
+        sl.min = arr[0]; sl.max = arr[arr.length - 1];
+        sl.step = arr.length > 1 ? +(arr[1] - arr[0]).toFixed(4) : 1;
+        inp.min = sl.min; inp.max = sl.max; inp.step = sl.step;
+      }
+      syncRangeBounds(l1Slider, l1Input, l1Arr);
+      syncRangeBounds(l2Slider, l2Input, l2Arr);
+      syncRangeBounds(dSlider, dInput, dArr);
+      syncRangeBounds(fSlider, fInput, freqs);
+
+      function syncFollowRes() {
+        if (!eState.followRes) return;
+        const res = getResInfo(eIdx(eState.i1, eState.i2, eState.id));
+        if (res) eState.fi = findNearestIdx(freqs, res.fRes);
+      }
+
+      function setL1(mm) { eState.i1 = findNearestIdx(l1Arr, mm); syncFollowRes(); updateTwoElemAll(); }
+      function setL2(mm) { eState.i2 = findNearestIdx(l2Arr, mm); syncFollowRes(); updateTwoElemAll(); }
+      function setD(mm)  { eState.id = findNearestIdx(dArr, mm);  syncFollowRes(); updateTwoElemAll(); }
+      function setF(mhz) { eState.fi = findNearestIdx(freqs, mhz); updateTwoElemAll(); }
+
+      // Panel Visibility & Auto-Layout
+      const eRightIds = ["ePanelImp", "ePanelPat", "ePanelCurr", "ePanelSwr", "ePanelNec"];
+      const ePlotsStage = document.getElementById("ePlotsStage");
+      const eEmptyStage = document.getElementById("eEmptyStage");
+      const eGeomCard = document.getElementById("ePanelGeom");
+      const eLayoutClasses = [
+        "layout-single", "layout-two-cols", "layout-bento-bottom",
+        "layout-three-cols", "layout-two-4", "layout-two-5", "layout-stack", "hidden-panel"
+      ];
+
+      function applyTwoElemVisibility() {
+        const visGeom = eState.visible.ePanelGeom;
+        eGeomCard.classList.toggle("hidden-panel", !visGeom);
+        const active = [];
+        for (const pid of eRightIds) {
+          const el = document.getElementById(pid);
+          const v = !!eState.visible[pid];
+          el.classList.toggle("hidden-panel", !v);
+          el.classList.remove("span-tall", "span-wide");
+          el.style.gridColumn = "";
+          el.style.gridRow = "";
+          if (v) active.push(pid);
+        }
+        document.querySelectorAll(".toggle-pill[data-epanel]").forEach((btn) => {
+          btn.classList.toggle("active", !!eState.visible[btn.dataset.epanel]);
+        });
+        ePlotsStage.classList.remove(...eLayoutClasses);
+        eGeomCard.classList.toggle("solo-dipole", visGeom && active.length === 0);
+
+        if (active.length === 0) {
+          ePlotsStage.classList.add("hidden-panel");
+          eEmptyStage.style.display = visGeom ? "none" : "flex";
+        } else {
+          eEmptyStage.style.display = "none";
+          const n = active.length;
+          const mode = eState.layoutMode;
+          if (n === 1) ePlotsStage.classList.add("layout-single");
+          else if (mode === "stack") ePlotsStage.classList.add("layout-stack");
+          else if (mode === "columns") {
+            if (n === 2) ePlotsStage.classList.add("layout-two-cols");
+            else if (n === 3) ePlotsStage.classList.add("layout-three-cols");
+            else if (n === 4) ePlotsStage.classList.add("layout-two-4");
+            else ePlotsStage.classList.add("layout-two-5");
+          } else {
+            if (n === 2) ePlotsStage.classList.add("layout-two-cols");
+            else if (n === 3) {
+              ePlotsStage.classList.add("layout-bento-bottom");
+              document.getElementById(active[2]).classList.add("span-wide");
+            } else if (n === 4) {
+              ePlotsStage.classList.add("layout-two-4");
+              if (!eState.visible.ePanelImp || !eState.visible.ePanelPat || !eState.visible.ePanelCurr || !eState.visible.ePanelSwr) {
+                const slots = [[1, 1], [2, 1], [1, 2], [2, 2]];
+                active.forEach((id, k) => {
+                  const el = document.getElementById(id);
+                  el.style.gridColumn = String(slots[k][0]);
+                  el.style.gridRow = String(slots[k][1]);
+                });
+              }
+            } else {
+              ePlotsStage.classList.add("layout-two-5");
+            }
+          }
+        }
+        requestAnimationFrame(updateTwoElemAll);
+      }
+
+      function prepCanvas(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(120, Math.floor(rect.width));
+        const h = Math.max(90, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function niceStep(range, targetTicks) {
+        const rough = range / Math.max(1, targetTicks);
+        const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(rough, 1e-6))));
+        const norm = rough / pow10;
+        if (norm <= 1.2) return 1 * pow10;
+        if (norm <= 2.5) return 2 * pow10;
+        if (norm <= 6) return 5 * pow10;
+        return 10 * pow10;
+      }
+
+      // Draw 2-Element Geometry SVG with Current Magnitude/Phase Indicators & Beam Direction
+      function drawTwoElemGeomSvg(svg, l1Mm, l2Mm, dMm, i1Mag, i1Ph, i2Mag, i2Ph, dPhi, patInfo) {
+        const W = 284, H = 520;
+        const maxLenMm = 1150;
+        const maxDMm = 620;
+        const scaleZ = 340 / maxLenMm;
+        const scaleX = 128 / maxDMm;
+        const x1 = 78;
+        const x2 = x1 + Math.max(26, dMm * scaleX);
+        const cy = 248;
+        const h1 = (l1Mm * scaleZ) / 2;
+        const h2 = (l2Mm * scaleZ) / 2;
+        const ratio = i1Mag > 1e-4 ? i2Mag / i1Mag : 0;
+
+        // Beam arrow direction
+        const beamRight = patInfo.gPlusX >= patInfo.gMinusX;
+        const beamY = 44;
+        const beamX1 = beamRight ? x1 - 12 : x2 + 12;
+        const beamX2 = beamRight ? x2 + 44 : x1 - 48;
+
+        const out = `
+          <defs>
+            <marker id="eArrCyan" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1 L 7 4 L 1 7 z" fill="#38bdf8" />
+            </marker>
+            <marker id="eArrGreen" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 1 1 L 7 4 L 1 7 z" fill="#34d399" />
+            </marker>
+            <marker id="eArrAmber" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1 L 7 4 L 1 7 z" fill="#fbbf24" />
+            </marker>
+          </defs>
+
+          <!-- Axes -->
+          <line x1="10" y1="${cy}" x2="${W - 10}" y2="${cy}" stroke="rgba(148,163,184,0.16)" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="${W - 8}" y="${cy - 5}" fill="#64748b" font-size="10" text-anchor="end">+X (φ=0°)</text>
+          <text x="8" y="${cy - 5}" fill="#64748b" font-size="10" text-anchor="start">−X (180°)</text>
+
+          <!-- Main Beam Direction Banner -->
+          <line x1="${beamX1}" y1="${beamY}" x2="${beamX2}" y2="${beamY}" stroke="#34d399" stroke-width="2.2" marker-end="url(#eArrGreen)" />
+          <text x="${W / 2}" y="22" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">
+            Main Beam → ${patInfo.mainDir} (${patInfo.maxG.toFixed(2)} dBi)
+          </text>
+
+          <!-- Driven Element (GW 1 at X = 0) -->
+          <rect x="${x1 - 4.5}" y="${cy - h1}" width="9" height="${2 * h1}" rx="3" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1" />
+          <circle cx="${x1}" cy="${cy}" r="5.5" fill="#fb7185" stroke="#fff" stroke-width="1.4" />
+          <text x="${x1}" y="${cy - h1 - 10}" fill="#7dd3fc" font-size="10" font-weight="700" text-anchor="middle">Driven (L₁)</text>
+          <text x="${x1}" y="${cy + h1 + 14}" fill="#94a3b8" font-size="9.5" text-anchor="middle">${l1Mm} mm</text>
+
+          <!-- Passive Element (GW 2 at X = +D) -->
+          <rect x="${x2 - 4.5}" y="${cy - h2}" width="9" height="${2 * h2}" rx="3" fill="#fbbf24" stroke="#fef3c7" stroke-width="1" />
+          <circle cx="${x2}" cy="${cy}" r="3.2" fill="#0d1428" stroke="#fbbf24" stroke-width="1.4" />
+          <text x="${x2}" y="${cy - h2 - 10}" fill="#fde68a" font-size="10" font-weight="700" text-anchor="middle">Passive (L₂)</text>
+          <text x="${x2}" y="${cy + h2 + 14}" fill="#94a3b8" font-size="9.5" text-anchor="middle">${l2Mm} mm</text>
+
+          <!-- Spacing D Dimension -->
+          <line x1="${x1}" y1="${cy + Math.max(h1, h2) + 28}" x2="${x2}" y2="${cy + Math.max(h1, h2) + 28}"
+                stroke="#38bdf8" stroke-width="1.4" marker-start="url(#eArrCyan)" marker-end="url(#eArrCyan)" />
+          <line x1="${x1}" y1="${cy + h1 + 18}" x2="${x1}" y2="${cy + Math.max(h1, h2) + 33}" stroke="rgba(56,189,248,0.4)" stroke-width="1" />
+          <line x1="${x2}" y1="${cy + h2 + 18}" x2="${x2}" y2="${cy + Math.max(h1, h2) + 33}" stroke="rgba(56,189,248,0.4)" stroke-width="1" />
+          <text x="${(x1 + x2) / 2}" y="${cy + Math.max(h1, h2) + 44}" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="middle">
+            D = ${dMm} mm
+          </text>
+
+          <!-- Current Magnitude & Phase Summary Box at Bottom -->
+          <rect x="12" y="454" width="${W - 24}" height="56" rx="6" fill="rgba(18,25,49,0.9)" stroke="#27355c" stroke-width="1" />
+          <text x="20" y="471" fill="#7dd3fc" font-size="10" font-weight="700">I₁: ${i1Mag.toFixed(2)} mA ∠ ${i1Ph >= 0 ? "+" : ""}${i1Ph.toFixed(1)}°</text>
+          <text x="20" y="487" fill="#fde68a" font-size="10" font-weight="700">I₂: ${i2Mag.toFixed(2)} mA ∠ ${i2Ph >= 0 ? "+" : ""}${i2Ph.toFixed(1)}°</text>
+          <text x="20" y="502" fill="#f9a8d4" font-size="10" font-weight="700">|I₂|/|I₁| = ${ratio.toFixed(3)} · Δφ = ${dPhi >= 0 ? "+" : ""}${dPhi.toFixed(1)}°</text>
+        `;
+        svg.innerHTML = out;
+      }
+
+      // Generic XY Plotter for Tab 3 (Impedance & VSWR)
+      function drawSimpleXY(canvas, cfg) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { left: 46, right: 12, top: 10, bottom: 24 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
+        const xMin = freqs[0], xMax = freqs[nF - 1];
+        const yMin = cfg.yMin, yMax = cfg.yMax;
+        const xToPx = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+        const yToPx = (y) => pad.top + (1 - (y - yMin) / (yMax - yMin)) * ph;
+
+        ctx.fillStyle = "#0d1428";
+        ctx.fillRect(pad.left, pad.top, pw, ph);
+
+        // 2m band highlight (144..146 MHz)
+        const bx1 = xToPx(144), bx2 = xToPx(146);
+        ctx.fillStyle = "rgba(52, 211, 153, 0.09)";
+        ctx.fillRect(bx1, pad.top, bx2 - bx1, ph);
+
+        // Y grid
+        const yStep = niceStep(yMax - yMin, Math.max(3, Math.min(7, Math.floor(ph / 36))));
+        ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax + 1e-6; y += yStep) {
+          const py = yToPx(y);
+          ctx.strokeStyle = Math.abs(y) < 1e-6 ? "rgba(255,255,255,0.28)" : "rgba(148,163,184,0.12)";
+          ctx.lineWidth = Math.abs(y) < 1e-6 ? 1.3 : 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(Math.abs(yStep) < 1 ? y.toFixed(1) : Math.round(y) + "", pad.left - 5, py);
+        }
+
+        // X grid
+        const xStep = niceStep(xMax - xMin, Math.max(4, Math.min(9, Math.floor(pw / 55))));
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-6; x += xStep) {
+          const px = xToPx(x);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(Math.round(x) + "", px, pad.top + ph + 4);
+        }
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+
+        if (cfg.hLines) {
+          for (const hl of cfg.hLines) {
+            if (hl.y >= yMin && hl.y <= yMax) {
+              const py = yToPx(hl.y);
+              ctx.strokeStyle = hl.color;
+              ctx.lineWidth = 1.1;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+              ctx.setLineDash([]);
+              if (hl.label) {
+                ctx.fillStyle = hl.color;
+                ctx.textAlign = "left";
+                ctx.textBaseline = "bottom";
+                ctx.fillText(hl.label, pad.left + 4, py - 2);
+              }
+            }
+          }
+        }
+
+        for (const s of cfg.series) {
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.width || 2.1;
+          ctx.setLineDash(s.dash || []);
+          ctx.beginPath();
+          for (let fi = 0; fi < nF; fi++) {
+            const px = xToPx(freqs[fi]);
+            const v = Math.max(yMin - (yMax - yMin) * 0.25, Math.min(yMax + (yMax - yMin) * 0.25, s.data[fi]));
+            const py = yToPx(v);
+            if (fi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Active frequency cursor
+        const curPx = xToPx(freqs[eState.fi]);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(curPx, pad.top); ctx.lineTo(curPx, pad.top + ph); ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (const s of cfg.series) {
+          const val = s.data[eState.fi];
+          if (val >= yMin && val <= yMax) {
+            ctx.fillStyle = s.color;
+            ctx.beginPath(); ctx.arc(curPx, yToPx(val), 3.7, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.4; ctx.stroke();
+          }
+        }
+
+        if (cfg.marker && cfg.marker.x >= xMin && cfg.marker.x <= xMax && cfg.marker.y >= yMin && cfg.marker.y <= yMax) {
+          const mx = xToPx(cfg.marker.x), my = yToPx(cfg.marker.y);
+          ctx.fillStyle = cfg.marker.color;
+          ctx.beginPath(); ctx.arc(mx, my, 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+
+        if (eState.hoverFi !== null) {
+          const hfi = eState.hoverFi;
+          const hx = xToPx(freqs[hfi]);
+          ctx.strokeStyle = "rgba(56,189,248,0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + ph); ctx.stroke();
+
+          const lines = [`f = ${freqs[hfi].toFixed(1)} MHz`, ...cfg.series.map((s) => `${s.name}: ${s.fmt(s.data[hfi])}`)];
+          ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+          let bw = 0; for (const ln of lines) bw = Math.max(bw, ctx.measureText(ln).width);
+          bw += 14; const bh = lines.length * 14 + 8;
+          const bx = hx + 10 + bw > pad.left + pw ? hx - bw - 10 : hx + 10;
+          const by = pad.top + 6;
+          ctx.fillStyle = "rgba(11,16,32,0.94)"; ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          lines.forEach((ln, k) => {
+            ctx.fillStyle = k === 0 ? "#e8eefc" : "#9fb0d6";
+            ctx.fillText(ln, bx + 7, by + 5 + k * 14);
+          });
+        }
+
+        ctx.restore();
+        ctx.strokeStyle = "#27355c"; ctx.lineWidth = 1;
+        ctx.strokeRect(pad.left, pad.top, pw, ph);
+        canvas._plotBox = { pad, pw, ph };
+      }
+
+      // Dual-Axis Element Currents (|I1|, |I2|) & Phase Shift (Δφ) Plot + Mini Phasor Inset
+      function drawCurrentsAndPhase(canvas, i1Arr, i2Arr, dPhiArr, curI1, curPh1, curI2, curPh2, curDPhi) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { left: 44, right: 44, top: 10, bottom: 24 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
+
+        const xMin = freqs[0], xMax = freqs[nF - 1];
+        let maxI = 10;
+        for (let fi = 0; fi < nF; fi++) maxI = Math.max(maxI, i1Arr[fi], i2Arr[fi]);
+        const iMax = Math.ceil((maxI * 1.12) / 5) * 5;
+        const iMin = 0;
+
+        const xToPx = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+        const iToPx = (v) => pad.top + (1 - (v - iMin) / Math.max(1, iMax - iMin)) * ph;
+        const phToPx = (deg) => pad.top + (1 - (deg + 180) / 360) * ph;
+
+        ctx.fillStyle = "#0d1428";
+        ctx.fillRect(pad.left, pad.top, pw, ph);
+
+        // 2m band highlight
+        const bx1 = xToPx(144), bx2 = xToPx(146);
+        ctx.fillStyle = "rgba(52, 211, 153, 0.09)";
+        ctx.fillRect(bx1, pad.top, bx2 - bx1, ph);
+
+        // Left Y-axis ticks (Current mA)
+        const iStep = niceStep(iMax, Math.max(3, Math.min(6, Math.floor(ph / 36))));
+        ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let v = 0; v <= iMax + 1e-6; v += iStep) {
+          const py = iToPx(v);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+          ctx.fillStyle = "#7dd3fc";
+          ctx.fillText(Math.round(v) + "", pad.left - 5, py);
+        }
+
+        // Right Y-axis ticks (Phase Shift -180..+180 deg)
+        ctx.textAlign = "left";
+        for (const deg of [-180, -90, 0, 90, 180]) {
+          const py = phToPx(deg);
+          if (deg === 0) {
+            ctx.strokeStyle = "rgba(244, 114, 182, 0.25)";
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.fillStyle = "#f9a8d4";
+          ctx.fillText((deg > 0 ? "+" : "") + deg + "°", pad.left + pw + 4, py);
+        }
+
+        // X grid
+        const xStep = niceStep(xMax - xMin, Math.max(4, Math.min(9, Math.floor(pw / 55))));
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-6; x += xStep) {
+          const px = xToPx(x);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)";
+          ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(Math.round(x) + "", px, pad.top + ph + 4);
+        }
+
+        ctx.save();
+        ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+
+        // Plot |I1| (Driven)
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let fi = 0; fi < nF; fi++) {
+          const px = xToPx(freqs[fi]), py = iToPx(i1Arr[fi]);
+          if (fi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Plot |I2| (Passive)
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let fi = 0; fi < nF; fi++) {
+          const px = xToPx(freqs[fi]), py = iToPx(i2Arr[fi]);
+          if (fi === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Plot Phase Shift Δφ = ∠I2 - ∠I1 (break on ±180 wrap jumps)
+        ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1.9; ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        for (let fi = 0; fi < nF; fi++) {
+          const px = xToPx(freqs[fi]), py = phToPx(dPhiArr[fi]);
+          if (fi === 0 || Math.abs(dPhiArr[fi] - dPhiArr[fi - 1]) > 180) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Active frequency cursor & dots
+        const curPx = xToPx(freqs[eState.fi]);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(curPx, pad.top); ctx.lineTo(curPx, pad.top + ph); ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (const [py, col] of [[iToPx(curI1), "#38bdf8"], [iToPx(curI2), "#fbbf24"], [phToPx(curDPhi), "#f472b6"]]) {
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.arc(curPx, py, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+
+        // Mini Phasor Diagram Inset (top-right inside plot area)
+        if (pw >= 190 && ph >= 110) {
+          const pr = Math.min(34, Math.floor(ph * 0.24));
+          const pcx = pad.left + pw - pr - 10;
+          const pcy = pad.top + pr + 10;
+          ctx.fillStyle = "rgba(11, 16, 32, 0.86)";
+          ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(pcx, pcy, pr + 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "rgba(148,163,184,0.22)";
+          ctx.beginPath();
+          ctx.moveTo(pcx - pr, pcy); ctx.lineTo(pcx + pr, pcy);
+          ctx.moveTo(pcx, pcy - pr); ctx.lineTo(pcx, pcy + pr);
+          ctx.stroke();
+
+          const normMax = Math.max(curI1, curI2, 1e-4);
+          const r1 = (curI1 / normMax) * (pr - 3);
+          const r2 = (curI2 / normMax) * (pr - 3);
+          // Reference I1 along 0 deg (right), I2 at Δφ so relative phase shift is visually instant!
+          const a2 = (curDPhi * Math.PI) / 180;
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(pcx, pcy); ctx.lineTo(pcx + r1, pcy); ctx.stroke();
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.moveTo(pcx, pcy); ctx.lineTo(pcx + r2 * Math.cos(a2), pcy - r2 * Math.sin(a2)); ctx.stroke();
+          // Phase arc
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(pcx, pcy, Math.min(r1, r2, pr * 0.45), 0, -a2, a2 > 0);
+          ctx.stroke();
+          ctx.fillStyle = "#f9a8d4"; ctx.font = "600 8.5px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          ctx.fillText(`Δφ ${curDPhi >= 0 ? "+" : ""}${curDPhi.toFixed(0)}°`, pcx, pcy + pr + 3);
+        }
+
+        // Hover tooltip
+        if (eState.hoverFi !== null) {
+          const hfi = eState.hoverFi;
+          const hx = xToPx(freqs[hfi]);
+          ctx.strokeStyle = "rgba(56,189,248,0.45)";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + ph); ctx.stroke();
+          const hRatio = i1Arr[hfi] > 1e-4 ? i2Arr[hfi] / i1Arr[hfi] : 0;
+          const lines = [
+            `f = ${freqs[hfi].toFixed(1)} MHz`,
+            `|I₁| = ${i1Arr[hfi].toFixed(2)} mA`,
+            `|I₂| = ${i2Arr[hfi].toFixed(2)} mA (${hRatio.toFixed(2)}×)`,
+            `Δφ = ${dPhiArr[hfi] >= 0 ? "+" : ""}${dPhiArr[hfi].toFixed(1)}°`,
+          ];
+          ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+          let bw = 0; for (const ln of lines) bw = Math.max(bw, ctx.measureText(ln).width);
+          bw += 14; const bh = lines.length * 14 + 8;
+          const bx = hx + 10 + bw > pad.left + pw ? hx - bw - 10 : hx + 10;
+          const by = pad.top + 6;
+          ctx.fillStyle = "rgba(11,16,32,0.94)"; ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          lines.forEach((ln, k) => {
+            ctx.fillStyle = k === 0 ? "#e8eefc" : k === 1 ? "#7dd3fc" : k === 2 ? "#fde68a" : "#f9a8d4";
+            ctx.fillText(ln, bx + 7, by + 5 + k * 14);
+          });
+        }
+
+        ctx.restore();
+        ctx.strokeStyle = "#27355c"; ctx.lineWidth = 1;
+        ctx.strokeRect(pad.left, pad.top, pw, ph);
+        canvas._plotBox = { pad, pw, ph };
+      }
+
+      // H-Plane Polar Radiation Pattern (0..360 deg symmetric from 0..180 deg)
+      function drawPolarPattern(canvas, e, fi, patInfo) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const rad = Math.max(40, Math.min(w, h) * 0.415);
+
+        const gTop = Math.max(5, Math.ceil((patInfo.maxG + 1) / 5) * 5); // e.g. +10 dBi
+        const gSpan = 30; // 30 dB dynamic range
+        const gMin = gTop - gSpan;
+        const gToR = (g) => Math.max(0, (g - gMin) / gSpan) * rad;
+
+        // Background disc
+        ctx.fillStyle = "#0d1428";
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+
+        // Concentric dBi rings every 5 dB
+        ctx.font = "9.5px -apple-system, Segoe UI, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        for (let g = gTop; g >= gMin + 5; g -= 5) {
+          const r = gToR(g);
+          ctx.strokeStyle = g === 0 ? "rgba(148,163,184,0.38)" : "rgba(148,163,184,0.16)";
+          ctx.lineWidth = g === 0 ? 1.2 : 1;
+          ctx.setLineDash(g === 0 ? [4, 3] : []);
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(`${g >= 0 ? "+" : ""}${g}`, cx + 3, cy - r + 10);
+        }
+
+        // 2.15 dBi half-wave dipole reference circle
+        const rDip = gToR(2.15);
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, rDip, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Radial spokes every 30 deg
+        for (let deg = 0; deg < 360; deg += 30) {
+          const a = (deg * Math.PI) / 180;
+          ctx.strokeStyle = "rgba(148,163,184,0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(a) * rad, cy - Math.sin(a) * rad);
+          ctx.stroke();
+
+          const lx = cx + Math.cos(a) * (rad + 14);
+          const ly = cy - Math.sin(a) * (rad + 12);
+          ctx.fillStyle = deg === 0 ? "#fde68a" : deg === 180 ? "#7dd3fc" : "#64748b";
+          ctx.font = deg === 0 || deg === 180 ? "700 10px -apple-system, Segoe UI, sans-serif" : "9.5px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const lbl = deg === 0 ? "0° (+X)" : deg === 180 ? "180° (−X)" : `${deg}°`;
+          ctx.fillText(lbl, lx, ly);
+        }
+
+        // Build full 360 deg symmetric polar polygon (phi = 0..180, then 190..350 mirrored)
+        const pts = [];
+        for (let deg = 0; deg < 360; deg += 10) {
+          const symDeg = deg <= 180 ? deg : 360 - deg;
+          const pi = Math.round(symDeg / 10);
+          const g = PAT[pIdx(e, fi, pi)];
+          const r = gToR(g);
+          const a = (deg * Math.PI) / 180;
+          pts.push({ deg, g, px: cx + Math.cos(a) * r, py: cy - Math.sin(a) * r });
+        }
+
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        pts.forEach((p, k) => { if (k === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py); });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Small Driven (●) & Passive (○) orientation indicators at center
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(cx - 8, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(cx + 8, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+
+        // Outer border
+        ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+
+        // Hover angle marker
+        if (eState.hoverPhiDeg !== null) {
+          const hDeg = ((Math.round(eState.hoverPhiDeg / 10) * 10) % 360 + 360) % 360;
+          const symDeg = hDeg <= 180 ? hDeg : 360 - hDeg;
+          const pi = Math.round(symDeg / 10);
+          const hg = PAT[pIdx(e, fi, pi)];
+          const hr = gToR(hg);
+          const ha = (hDeg * Math.PI) / 180;
+          const hx = cx + Math.cos(ha) * hr;
+          const hy = cy - Math.sin(ha) * hr;
+          ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ha) * rad, cy - Math.sin(ha) * rad); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI * 2); ctx.fill();
+
+          const txt = `φ=${hDeg}° · ${hg.toFixed(1)} dBi`;
+          ctx.font = "600 10px -apple-system, Segoe UI, sans-serif";
+          const tw = ctx.measureText(txt).width + 12;
+          const bx = Math.max(4, Math.min(w - tw - 4, hx + 8));
+          const by = Math.max(4, Math.min(h - 24, hy - 22));
+          ctx.fillStyle = "rgba(11,16,32,0.93)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(bx, by, tw, 19, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e8eefc"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText(txt, bx + 6, by + 9.5);
+        }
+
+        canvas._polarBox = { cx, cy, rad };
+      }
+
+      function updateTwoElemAll() {
+        const i1 = eState.i1, i2 = eState.i2, id = eState.id, fi = eState.fi;
+        const e = eIdx(i1, i2, id);
+        const l1 = l1Arr[i1], l2 = l2Arr[i2], d = dArr[id], f = freqs[fi];
+        const lamMm = 299792.458 / f;
+
+        l1Slider.value = l1; l1Input.value = l1;
+        l2Slider.value = l2; l2Input.value = l2;
+        dSlider.value = d;   dInput.value = d;
+        fSlider.value = f;   fInput.value = f;
+
+        document.getElementById("eL1Display").textContent = `${l1} mm`;
+        document.getElementById("eL1LamDisplay").textContent = `${(l1 / lamMm).toFixed(3)} λ`;
+        document.getElementById("eL2Display").textContent = `${l2} mm`;
+        const pctDiff = ((l2 - l1) / l1) * 100;
+        document.getElementById("eL2RatioDisplay").textContent = `${pctDiff >= 0 ? "+" : ""}${pctDiff.toFixed(1)}%`;
+        const roleEl = document.getElementById("eRoleBadge");
+        if (l2 > l1) { roleEl.textContent = "Reflector"; roleEl.className = "role-badge role-ref"; }
+        else if (l2 < l1) { roleEl.textContent = "Director"; roleEl.className = "role-badge role-dir"; }
+        else { roleEl.textContent = "Equal"; roleEl.className = "role-badge role-eq"; }
+
+        document.getElementById("eDDisplay").textContent = `${d} mm`;
+        document.getElementById("eDLamDisplay").textContent = `${(d / lamMm).toFixed(3)} λ`;
+        document.getElementById("eFreqDisplay").textContent = `${f.toFixed(1)} MHz`;
+
+        const kCur = fIdx3(e, fi);
+        const r = R[kCur], x = X[kCur], zMag = Math.hypot(r, x), swr = SWR[kCur];
+        const i1Mag = I1M[kCur], i1Ph = I1P[kCur], i2Mag = I2M[kCur], i2Ph = I2P[kCur];
+        const dPhi = wrapDeg180(i2Ph - i1Ph);
+        const iRatio = i1Mag > 1e-4 ? i2Mag / i1Mag : 0;
+
+        const resInfo = getResInfo(e);
+        const swrInfo = getMinSwrInfo(e);
+        const patInfo = getPatternMetrics(e, fi);
+
+        document.getElementById("eHeaderFresDisplay").textContent = resInfo ? `${resInfo.fRes.toFixed(2)} MHz` : "Outside";
+        document.getElementById("eGeomFresLabel").textContent = resInfo ? `${resInfo.fRes.toFixed(2)} MHz / ${resInfo.rRes.toFixed(1)} Ω` : "Outside 130–164 MHz";
+        document.getElementById("eGeomCurrLabel").textContent = `${iRatio.toFixed(2)}× · ${dPhi >= 0 ? "+" : ""}${dPhi.toFixed(1)}°`;
+        document.getElementById("eGeomGainLabel").textContent = `${patInfo.maxG.toFixed(2)} dBi / ${patInfo.fbDb.toFixed(1)} dB`;
+
+        // Readouts
+        const sign = x >= 0 ? "+" : "−";
+        document.getElementById("eImpSub").textContent = `L₁=${l1}, L₂=${l2}, D=${d} mm`;
+        document.getElementById("eImpReadoutMain").innerHTML =
+          `Z(${f.toFixed(0)} MHz) = <span style="color:var(--r-color)">${r.toFixed(1)} ${sign} j${Math.abs(x).toFixed(1)} Ω</span> ` +
+          `<span style="color:var(--text-muted);font-weight:500;">(R=${r.toFixed(1)} Ω, |Z|=${zMag.toFixed(1)} Ω)</span>`;
+        document.getElementById("eImpReadoutRes").innerHTML = resInfo
+          ? `<span style="color:var(--res-color);font-weight:600;">● f_res: ${resInfo.fRes.toFixed(2)} MHz</span> (R_res = ${resInfo.rRes.toFixed(1)} Ω)`
+          : `● f_res (X=0): Outside ${freqs[0]}–${freqs[nF - 1]} MHz`;
+
+        const swrColor = swr <= 1.5 ? "var(--ok)" : swr <= 2.2 ? "var(--warn)" : "var(--danger)";
+        document.getElementById("eSwrReadoutMain").innerHTML =
+          `VSWR(${f.toFixed(0)} MHz) = <span style="color:${swrColor}">${swr >= 99 ? ">99" : swr.toFixed(2)} : 1</span>`;
+        document.getElementById("eSwrReadoutMin").innerHTML =
+          `<span style="color:var(--min-color);font-weight:600;">◆ Min: ${swrInfo.exactS >= 99 ? ">99" : swrInfo.exactS.toFixed(2)}:1 @ ${swrInfo.exactF.toFixed(2)} MHz</span>`;
+
+        document.getElementById("eCurrReadoutMain").innerHTML =
+          `<span style="color:#7dd3fc">|I₁|=${i1Mag.toFixed(2)} mA</span> · <span style="color:#fde68a">|I₂|=${i2Mag.toFixed(2)} mA</span> ` +
+          `<span style="color:var(--text-muted);font-weight:500;">(${iRatio.toFixed(2)}×)</span>`;
+        document.getElementById("eCurrReadoutPhase").innerHTML =
+          `<span style="color:#f9a8d4;font-weight:600;">Δφ = ${dPhi >= 0 ? "+" : ""}${dPhi.toFixed(1)}°</span> ` +
+          `(∠I₁ ${i1Ph >= 0 ? "+" : ""}${i1Ph.toFixed(0)}°, ∠I₂ ${i2Ph >= 0 ? "+" : ""}${i2Ph.toFixed(0)}°)`;
+
+        document.getElementById("ePatSub").textContent = `f = ${f.toFixed(1)} MHz · Beam ${patInfo.mainDir}`;
+        document.getElementById("ePatReadoutMain").innerHTML =
+          `Max Gain = <span style="color:var(--ok)">${patInfo.maxG.toFixed(2)} dBi</span> (${patInfo.mainDir})`;
+        const bwTxt = patInfo.bw3 !== null ? ` · BW₃dB ${patInfo.bw3.toFixed(0)}°` : "";
+        document.getElementById("ePatReadoutFb").innerHTML =
+          `F/B = <strong>${patInfo.fbDb.toFixed(1)} dB</strong> (+X: ${patInfo.gPlusX.toFixed(1)}, −X: ${patInfo.gMinusX.toFixed(1)})${bwTxt}`;
+
+        // NEC code box
+        const necFile = `two_elem_L1_${l1}_L2_${l2}_D_${d}.nec`;
+        document.getElementById("eNecFileSub").textContent = necFile;
+        const necBox = document.getElementById("eNecTextarea");
+        necBox.value = NEC[e];
+        necBox.dataset.filename = necFile;
+
+        // Geometry SVG
+        if (eState.visible.ePanelGeom) {
+          drawTwoElemGeomSvg(document.getElementById("eGeomSvg"), l1, l2, d, i1Mag, i1Ph, i2Mag, i2Ph, dPhi, patInfo);
+        }
+
+        // Extract per-frequency slices for plots
+        const rSl = new Float32Array(nF), xSl = new Float32Array(nF), zSl = new Float32Array(nF), swrSl = new Float32Array(nF);
+        const i1Sl = new Float32Array(nF), i2Sl = new Float32Array(nF), dpSl = new Float32Array(nF);
+        let impMin = -60, impMax = 100;
+        for (let k = 0; k < nF; k++) {
+          const kk = fIdx3(e, k);
+          rSl[k] = R[kk]; xSl[k] = X[kk]; zSl[k] = Math.hypot(R[kk], X[kk]); swrSl[k] = SWR[kk];
+          i1Sl[k] = I1M[kk]; i2Sl[k] = I2M[kk]; dpSl[k] = wrapDeg180(I2P[kk] - I1P[kk]);
+          impMin = Math.min(impMin, xSl[k]);
+          impMax = Math.max(impMax, rSl[k], xSl[k], eState.showZMag ? zSl[k] : -Infinity);
+        }
+
+        if (eState.visible.ePanelImp) {
+          const padY = Math.max(15, (impMax - impMin) * 0.08);
+          const ser = [
+            { name: "R", data: rSl, color: "#38bdf8", fmt: (v) => v.toFixed(1) + " Ω" },
+            { name: "X", data: xSl, color: "#fbbf24", fmt: (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + " Ω" },
+          ];
+          if (eState.showZMag) ser.push({ name: "|Z|", data: zSl, color: "#a78bfa", dash: [5, 3], fmt: (v) => v.toFixed(1) + " Ω" });
+          drawSimpleXY(document.getElementById("eCanvasImp"), {
+            yMin: Math.max(-800, Math.floor((impMin - padY) / 10) * 10),
+            yMax: Math.min(1000, Math.ceil((impMax + padY) / 10) * 10),
+            hLines: [{ y: 50, color: "rgba(56,189,248,0.28)", label: "50 Ω" }],
+            series: ser,
+            marker: resInfo ? { x: resInfo.fRes, y: 0, color: "#fde047" } : null,
+          });
+        }
+
+        if (eState.visible.ePanelSwr) {
+          drawSimpleXY(document.getElementById("eCanvasSwr"), {
+            yMin: 1.0,
+            yMax: eState.swrMaxY,
+            hLines: [
+              { y: 1.5, color: "rgba(52,211,153,0.35)", label: "1.5:1" },
+              { y: 2.0, color: "rgba(245,158,11,0.55)", label: "2.0:1" },
+            ],
+            series: [{ name: "VSWR", data: swrSl, color: "#34d399", fmt: (v) => (v >= 99 ? ">99:1" : v.toFixed(2) + ":1") }],
+            marker: !swrInfo.isEdge ? { x: swrInfo.exactF, y: Math.min(eState.swrMaxY, swrInfo.exactS), color: "#f472b6" } : null,
+          });
+        }
+
+        if (eState.visible.ePanelCurr) {
+          drawCurrentsAndPhase(document.getElementById("eCanvasCurr"), i1Sl, i2Sl, dpSl, i1Mag, i1Ph, i2Mag, i2Ph, dPhi);
+        }
+
+        if (eState.visible.ePanelPat) {
+          drawPolarPattern(document.getElementById("eCanvasPat"), e, fi, patInfo);
+        }
+      }
+
+      // Wire Controls
+      l1Slider.addEventListener("input", () => setL1(parseFloat(l1Slider.value)));
+      l1Input.addEventListener("change", () => setL1(parseFloat(l1Input.value) || 960));
+      document.getElementById("eL1Dec").addEventListener("click", () => setL1(l1Arr[Math.max(0, eState.i1 - 1)]));
+      document.getElementById("eL1Inc").addEventListener("click", () => setL1(l1Arr[Math.min(nL1 - 1, eState.i1 + 1)]));
+      document.getElementById("eL1Dec40").addEventListener("click", () => setL1(l1Arr[eState.i1] - 40));
+      document.getElementById("eL1Inc40").addEventListener("click", () => setL1(l1Arr[eState.i1] + 40));
+
+      l2Slider.addEventListener("input", () => setL2(parseFloat(l2Slider.value)));
+      l2Input.addEventListener("change", () => setL2(parseFloat(l2Input.value) || 1020));
+      document.getElementById("eL2Dec").addEventListener("click", () => setL2(l2Arr[Math.max(0, eState.i2 - 1)]));
+      document.getElementById("eL2Inc").addEventListener("click", () => setL2(l2Arr[Math.min(nL2 - 1, eState.i2 + 1)]));
+      document.getElementById("eL2Dec40").addEventListener("click", () => setL2(l2Arr[eState.i2] - 40));
+      document.getElementById("eL2Inc40").addEventListener("click", () => setL2(l2Arr[eState.i2] + 40));
+
+      dSlider.addEventListener("input", () => setD(parseFloat(dSlider.value)));
+      dInput.addEventListener("change", () => setD(parseFloat(dInput.value) || 250));
+      document.getElementById("eDDec").addEventListener("click", () => setD(dArr[Math.max(0, eState.id - 1)]));
+      document.getElementById("eDInc").addEventListener("click", () => setD(dArr[Math.min(nD - 1, eState.id + 1)]));
+      document.getElementById("eDDec50").addEventListener("click", () => setD(dArr[eState.id] - 50));
+      document.getElementById("eDInc50").addEventListener("click", () => setD(dArr[eState.id] + 50));
+
+      fSlider.addEventListener("input", () => setF(parseFloat(fSlider.value)));
+      fInput.addEventListener("change", () => setF(parseFloat(fInput.value) || 145));
+      document.getElementById("eFreqDec").addEventListener("click", () => setF(freqs[Math.max(0, eState.fi - 1)]));
+      document.getElementById("eFreqInc").addEventListener("click", () => setF(freqs[Math.min(nF - 1, eState.fi + 1)]));
+      document.getElementById("eFreqDec5").addEventListener("click", () => setF(freqs[eState.fi] - 5));
+      document.getElementById("eFreqInc5").addEventListener("click", () => setF(freqs[eState.fi] + 5));
+
+      document.querySelectorAll("[data-el1]").forEach((b) => b.addEventListener("click", () => setL1(parseFloat(b.dataset.el1))));
+      document.querySelectorAll("[data-el2]").forEach((b) => b.addEventListener("click", () => setL2(parseFloat(b.dataset.el2))));
+      document.querySelectorAll("[data-ed]").forEach((b)  => b.addEventListener("click", () => setD(parseFloat(b.dataset.ed))));
+      document.querySelectorAll("[data-efreq]").forEach((b) => b.addEventListener("click", () => setF(parseFloat(b.dataset.efreq))));
+
+      document.getElementById("eBtnResL1AtF").addEventListener("click", () => {
+        let best = eState.i1, bestAbsX = Infinity;
+        for (let k = 0; k < nL1; k++) {
+          const ax = Math.abs(X[fIdx3(eIdx(k, eState.i2, eState.id), eState.fi)]);
+          if (ax < bestAbsX) { bestAbsX = ax; best = k; }
+        }
+        eState.i1 = best; updateTwoElemAll();
+      });
+
+      document.getElementById("eBtnMaxGainL2").addEventListener("click", () => {
+        let best = eState.i2, bestG = -999;
+        for (let k = 0; k < nL2; k++) {
+          const pm = getPatternMetrics(eIdx(eState.i1, k, eState.id), eState.fi);
+          if (pm.maxG > bestG) { bestG = pm.maxG; best = k; }
+        }
+        eState.i2 = best; syncFollowRes(); updateTwoElemAll();
+      });
+
+      document.getElementById("eBtnMaxFbL2").addEventListener("click", () => {
+        let best = eState.i2, bestFb = -999;
+        for (let k = 0; k < nL2; k++) {
+          const pm = getPatternMetrics(eIdx(eState.i1, k, eState.id), eState.fi);
+          if (pm.fbDb > bestFb) { bestFb = pm.fbDb; best = k; }
+        }
+        eState.i2 = best; syncFollowRes(); updateTwoElemAll();
+      });
+
+      document.getElementById("eBtnJumpRes").addEventListener("click", () => {
+        const res = getResInfo(eIdx(eState.i1, eState.i2, eState.id));
+        if (res) setF(res.fRes);
+      });
+
+      const btnFollowRes = document.getElementById("eBtnFollowRes");
+      btnFollowRes.addEventListener("click", () => {
+        eState.followRes = !eState.followRes;
+        btnFollowRes.classList.toggle("active", eState.followRes);
+        syncFollowRes();
+        updateTwoElemAll();
+      });
+
+      const btnZMag = document.getElementById("eBtnToggleZMag");
+      btnZMag.addEventListener("click", () => {
+        eState.showZMag = !eState.showZMag;
+        btnZMag.classList.toggle("active", eState.showZMag);
+        document.getElementById("eLegZMag").style.display = eState.showZMag ? "inline-flex" : "none";
+        updateTwoElemAll();
+      });
+
+      const swrScales = [3.0, 5.0, 10.0, 25.0];
+      let swrScaleIdx = 1;
+      const btnSwrZoom = document.getElementById("eBtnSwrZoom");
+      btnSwrZoom.addEventListener("click", () => {
+        swrScaleIdx = (swrScaleIdx + 1) % swrScales.length;
+        eState.swrMaxY = swrScales[swrScaleIdx];
+        btnSwrZoom.textContent = `SWR ${eState.swrMaxY}:1`;
+        updateTwoElemAll();
+      });
+
+      document.querySelectorAll(".toggle-pill[data-epanel]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const pid = btn.dataset.epanel;
+          eState.visible[pid] = !eState.visible[pid];
+          applyTwoElemVisibility();
+        });
+      });
+      document.querySelectorAll(".hide-btn[data-ehide]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          eState.visible[btn.dataset.ehide] = false;
+          applyTwoElemVisibility();
+        });
+      });
+      document.getElementById("eLayoutModeSelect").addEventListener("change", (ev) => {
+        eState.layoutMode = ev.target.value;
+        applyTwoElemVisibility();
+      });
+      document.getElementById("eBtnRestoreDefault").addEventListener("click", () => {
+        eState.visible = { ePanelGeom: true, ePanelImp: true, ePanelCurr: true, ePanelPat: true, ePanelSwr: true, ePanelNec: false };
+        applyTwoElemVisibility();
+      });
+
+      // Copy & Save NEC
+      const btnCopy = document.getElementById("eBtnCopyNec");
+      let copyTimer = null;
+      btnCopy.addEventListener("click", async () => {
+        const box = document.getElementById("eNecTextarea");
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(box.value); ok = true; } catch (_) {}
+        }
+        if (!ok) { box.focus(); box.select(); try { ok = document.execCommand("copy"); } catch (_) {} }
+        if (ok) {
+          btnCopy.textContent = "✓ Copied!"; btnCopy.classList.add("copy-ok");
+          clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => { btnCopy.textContent = "Copy NEC"; btnCopy.classList.remove("copy-ok"); }, 1600);
+        }
+      });
+      document.getElementById("eBtnDownloadNec").addEventListener("click", () => {
+        const box = document.getElementById("eNecTextarea");
+        const blob = new Blob([box.value.replace(/\r?\n/g, "\r\n") + "\r\n"], { type: "text/plain;charset=ascii" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = box.dataset.filename || "two_elem_dipole145.nec";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+
+      // Canvas hover/click bindings
+      function bindFreqCanvas(id) {
+        const c = document.getElementById(id);
+        function getFi(ev) {
+          const box = c._plotBox;
+          if (!box) return null;
+          const rect = c.getBoundingClientRect();
+          const mx = ev.clientX - rect.left;
+          if (mx < box.pad.left || mx > box.pad.left + box.pw) return null;
+          const fVal = freqs[0] + ((mx - box.pad.left) / box.pw) * (freqs[nF - 1] - freqs[0]);
+          return findNearestIdx(freqs, fVal);
+        }
+        c.addEventListener("mousemove", (ev) => { eState.hoverFi = getFi(ev); updateTwoElemAll(); });
+        c.addEventListener("mouseleave", () => { eState.hoverFi = null; updateTwoElemAll(); });
+        c.addEventListener("click", (ev) => { const hi = getFi(ev); if (hi !== null) setF(freqs[hi]); });
+      }
+      bindFreqCanvas("eCanvasImp");
+      bindFreqCanvas("eCanvasSwr");
+      bindFreqCanvas("eCanvasCurr");
+
+      (function bindPolar() {
+        const c = document.getElementById("eCanvasPat");
+        c.addEventListener("mousemove", (ev) => {
+          const box = c._polarBox;
+          if (!box) return;
+          const rect = c.getBoundingClientRect();
+          const dx = (ev.clientX - rect.left) - box.cx;
+          const dy = box.cy - (ev.clientY - rect.top);
+          if (Math.hypot(dx, dy) > box.rad + 14) { eState.hoverPhiDeg = null; }
+          else { eState.hoverPhiDeg = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360; }
+          updateTwoElemAll();
+        });
+        c.addEventListener("mouseleave", () => { eState.hoverPhiDeg = null; updateTwoElemAll(); });
+      })();
+
+      window.addEventListener("resize", () => requestAnimationFrame(updateTwoElemAll));
+      applyTwoElemVisibility();
+
+      if (window.location.hash === "#2elem" && window.__switchAntennaTab) {
+        window.__switchAntennaTab("tabViewTwoElem");
       }
     })();
   </script>

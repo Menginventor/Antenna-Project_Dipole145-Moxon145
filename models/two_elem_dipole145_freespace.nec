@@ -1,0 +1,20 @@
+CM E26BYK 145 MHz 2-Element Parasitic Dipole (Driven + Passive) - Free Space
+CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)
+CM Element 1 (Driven) at X = 0, Element 2 (Passive) at X = +D along +X
+CM Default: L1 = 960 mm (Driven), L2 = 1020 mm (Reflector), D = 250 mm (0.121 lambda)
+CM Sweep: 130 to 164 MHz (1.0 MHz step), Free Space, Extended Thin-Wire Kernel
+CE
+SY L1=0.960
+SY L2=1.020
+SY D=0.250
+SY rad=0.0047625
+GW 1 21 0 0 -L1/2 0 0 L1/2 rad
+GW 2 21 D 0 -L2/2 D 0 L2/2 rad
+GE 0
+GN -1
+LD 5 0 0 0 37700000
+EK
+EX 0 1 11 0 1 0
+FR 0 35 0 0 130.0 1.0
+RP 0 1 19 1000 90.0 0.0 0.0 10.0
+EN

@@ -41,9 +41,16 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 
 ### 2. Bent-Tip Dipole / Moxon Driven Element (2D `L × Bend%` Sweep, Free Space)
 - **Total Wire Length Sweep ($L = A + 2B$):** $880\text{ mm}$ to $1120\text{ mm}$ ($4\text{ mm}$ step $\rightarrow 61$ lengths; $3/8\text{"}$ / $9.525\text{ mm}$ OD aluminum tube)
-- **Tip Bending Sweep ($2B / L$):** $0.0\%$ to $50.0\%$ of total length ($1.0\%$ step $\rightarrow 51$ ratios; each $90^\circ$ bent tail $B = 0\%$ to $25\%$ of $L$, straight driven span $A = L - 2B$)
-- **Frequency Sweep ($f$):** $122.0\text{ MHz}$ to $172.0\text{ MHz}$ ($0.5\text{ MHz}$ step $\rightarrow 101$ frequencies; $314,211$ 4nec2 points)
+- **Tip Bending Sweep ($2B / L$):** $0.0\%$ to $90.0\%$ of total length ($1.0\%$ step $\rightarrow 91$ ratios; each $90^\circ$ bent tail $B = 0\%$ to $45\%$ of $L$, straight driven span $A = L - 2B$)
+- **Frequency Sweep ($f$):** $122.0\text{ MHz}$ to $172.0\text{ MHz}$ ($0.5\text{ MHz}$ step $\rightarrow 101$ frequencies; $560,651$ 4nec2 points)
 - **Outputs Visualized:** Length & bend-ratio sliders, NEC-parsed C-shape blueprint with $0\%$ unbent ghost reference, Input Impedance ($R, X, |Z|$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart, **2D $L \times \text{Bent Ratio}$ Map** tracking both **iso-resonant frequency ($f_{\text{res}}$)** and **iso-minimum-VSWR frequency ($f_{\text{min SWR}}$)** contour lines, and live **4nec2 `.nec` code box** (`Stored LUT`, `SY` parametric, or numeric `GW` cards) with copy and `.nec` download
+
+### 3. 2-Element Parasitic Dipole (Driven + Passive Element, Free Space)
+- **Driven Element Length ($L_1$, $X=0$):** $860\text{ mm}$ to $1060\text{ mm}$ ($20\text{ mm}$ step $\rightarrow 11$ lengths)
+- **Passive Element Length ($L_2$, $X=+D$):** $820\text{ mm}$ to $1100\text{ mm}$ ($20\text{ mm}$ step $\rightarrow 15$ lengths; covers Director $L_2 < L_1$ and Reflector $L_2 > L_1$)
+- **Element Spacing ($D$):** $100\text{ mm}$ to $600\text{ mm}$ ($25\text{ mm}$ step $\rightarrow 21$ spacings)
+- **Frequency Sweep ($f$):** $130.0\text{ MHz}$ to $164.0\text{ MHz}$ ($1.0\text{ MHz}$ step $\rightarrow 35$ frequencies; $3,465$ geometries / $121,275$ 4nec2 points)
+- **Outputs Visualized:** Live 2-element geometry with beam direction, Input Impedance & Resistance ($R, X, |Z|$) with resonant frequency ($f_{\text{res}}$), $50\ \Omega$ VSWR, **Element Current Magnitudes ($|I_1|, |I_2|$) & Phase Shift ($\Delta\phi = \angle I_2 - \angle I_1$)** with phasor inset, **H-Plane Polar Radiation Pattern** ($\theta = 90^\circ$, full $360^\circ$ with Max Gain, F/B ratio, and $-3\text{ dB}$ beamwidth), and `.nec` export
 
 ## Project Structure
 
@@ -52,15 +59,19 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 ├── index.html                               # Multi-tab interactive visualizer (Straight Dipole + Bent-Tip Dipole)
 ├── models/
 │   ├── dipole145_freespace.nec              # Parametric 4nec2 model: Straight Half-Wave Dipole
-│   └── bent_dipole145_freespace.nec         # Parametric 4nec2 model: Bent-Tip Dipole (Moxon Driven)
+│   ├── bent_dipole145_freespace.nec         # Parametric 4nec2 model: Bent-Tip Dipole (Moxon Driven)
+│   └── two_elem_dipole145_freespace.nec     # Parametric 4nec2 model: 2-Element Parasitic Dipole
 ├── scripts/
 │   ├── sweep_dipole_freespace.py            # Batch 4nec2 sweep runner: Straight Dipole
-│   └── sweep_bent_dipole_freespace.py       # Batch 4nec2 sweep runner: Constant-L Bent-Tip Dipole
+│   ├── sweep_bent_dipole_freespace.py       # Batch 4nec2 sweep runner: Constant-L Bent-Tip Dipole
+│   └── sweep_two_elem_dipole_freespace.py   # Batch 4nec2 sweep runner: 2-Element Parasitic Dipole
 ├── data/
 │   ├── dipole145_freespace_lut.json         # Straight Dipole JSON LUT (NEC deck + R/X per length)
 │   ├── dipole145_freespace_lut.js           # Same data as a JS global, so index.html works from file://
 │   ├── bent_dipole145_freespace_lut.json    # Bent-Tip Dipole JSON LUT (NEC deck + R/X per bend %)
-│   └── bent_dipole145_freespace_lut.js      # Same data as a JS global, so index.html works from file://
+│   ├── bent_dipole145_freespace_lut.js      # Same data as a JS global, so index.html works from file://
+│   ├── two_elem_dipole145_freespace_lut.json # 2-Element Dipole 3D JSON LUT (R/X, currents, pattern)
+│   └── two_elem_dipole145_freespace_lut.js  # Same data as a JS global, so index.html works from file://
 └── README.md
 ```
 
