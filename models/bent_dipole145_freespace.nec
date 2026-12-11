@@ -1,0 +1,22 @@
+CM E26BYK 145 MHz Bent-Tip Dipole (Moxon Driven Element) - Free Space
+CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)
+CM Constant total wire length L = A + 2*B = 0.961 m (961.0 mm)
+CM Default bend = 22.0% of L (2*B = 211.42 mm, tip B = 105.71 mm, span A = 749.58 mm)
+CM Sweep: 134 to 157 MHz (0.25 MHz step), Free Space, Extended Thin-Wire Kernel
+CE
+SY L=0.961
+SY bend=22.0
+SY B=L*bend/200
+SY A=L-2*B
+SY rad=0.0047625
+GW 1 33 0 0 -A/2 0 0 A/2 rad
+GW 2 5 0 0 A/2 B 0 A/2 rad
+GW 3 5 0 0 -A/2 B 0 -A/2 rad
+GE 0
+GN -1
+LD 5 0 0 0 37700000
+EK
+EX 0 1 17 0 1 0
+FR 0 93 0 0 134.0 0.25
+RP 0 37 73 1000 0 0 5 5
+EN

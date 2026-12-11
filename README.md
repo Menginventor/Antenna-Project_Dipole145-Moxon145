@@ -26,33 +26,60 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 1. **Electromagnetic Simulation ([4nec2](https://www.qsl.net/4nec2/))**  
    Simulate RF behavior across multi-dimensional parameter sweeps using **4nec2** (`nec2dxs1K5` NEC-2 double-precision solver), modeling wire/tube antennas via the **Method of Moments (MoM)**.
 2. **Lookup Tables & Interactive Web Visualization**  
-   Store real 4nec2 simulation sweeps in structured lookup tables (`CSV` / `JS`) and explore them through an interactive web dashboard (`index.html`) with sliders to vary geometry and frequency while observing **Impedance ($R, X, |Z|$)** and **VSWR ($50\ \Omega$)** in real time.
+   Store real 4nec2 simulation sweeps in JSON lookup tables, where every entry holds the **exact NEC deck that was simulated** (`nec_code`) next to its $R(f)$ / $X(f)$ results. Explore them through an interactive web dashboard (`index.html`) with sliders to vary geometry and frequency while observing **Impedance ($R, X, |Z|$)** and **VSWR ($50\ \Omega$)** in real time.
 3. **Physical Build & Field Tuning**  
    Construct the **145 MHz Dipole** and **145 MHz Moxon** antennas from 3/8" aluminum tubing, compare measured results against simulation trends, and apply parameter-driven tuning strategies.
 
 ## Simulation Modules
 
-### 1. Half-Wave Dipole (Free Space)
+### 1. Vertical Half-Wave Dipole (Free Space)
 - **Tube Diameter:** 3/8" ($9.525\text{ mm}$ OD) aluminum tube
-- **Environment:** Free space (`GN -1`), Extended Thin-Wire Kernel (`EK`)
-- **Total Tube Length Sweep ($L$):** $500\text{ mm}$ to $1500\text{ mm}$
-- **Frequency Sweep ($f$):** $134\text{ MHz}$ to $157\text{ MHz}$
-- **Outputs Visualized:** Input Resistance ($R$), Reactance ($X$), Impedance Magnitude ($|Z|$), and $50\ \Omega$ SWR across both frequency and tube length
+- **Environment:** Free space (`GN -1`), Extended Thin-Wire Kernel (`EK`), Vertical Polarization ($Z$-axis)
+- **Total Tube Length Sweep ($L$):** $500\text{ mm}$ to $1500\text{ mm}$ ($1\text{ mm}$ step)
+- **Frequency Sweep ($f$):** $134\text{ MHz}$ to $157\text{ MHz}$ ($0.25\text{ MHz}$ step)
+- **Outputs Visualized:** Live-scaled Vertical Dipole geometry, Input Impedance ($R, X, |Z|$) with Zero-Reactance ($X = 0$) resonance point tracking, $50\ \Omega$ VSWR with Lowest-SWR point tracking, and interactive Normalized $50\ \Omega$ Smith Chart with auto-layout show/hide panel controls
+
+### 2. Bent-Tip Dipole / Moxon Driven Element (Constant Wire Length, Free Space)
+- **Constant Total Wire Length ($L = A + 2B$):** $961.0\text{ mm}$ ($3/8\text{"}$ / $9.525\text{ mm}$ OD aluminum tube)
+- **Tip Bending Sweep ($2B / L$):** $0.0\%$ to $50.0\%$ of total length ($0.5\%$ step; each $90^\circ$ bent tail $B = 0\%$ to $25\%$ of $L$, straight driven span $A = L - 2B$)
+- **Frequency Sweep ($f$):** $134\text{ MHz}$ to $157\text{ MHz}$ ($0.25\text{ MHz}$ step)
+- **Outputs Visualized:** True-scale C-shape bent-tip blueprint with unbent $0\%$ ghost reference, Input Impedance ($R, X, |Z|$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart with $0\%$ baseline comparison, and live **4nec2 `.nec` simulation code generator** (`SY` parametric or numeric `GW` cards) with one-click copy and `.nec` download
 
 ## Project Structure
 
 ```text
 .
-├── index.html                          # Interactive parameter visualizer (Impedance & SWR)
+├── index.html                               # Multi-tab interactive visualizer (Straight Dipole + Bent-Tip Dipole)
 ├── models/
-│   └── dipole145_freespace.nec         # Parametric 4nec2 model (3/8" Al tube, free space)
+│   ├── dipole145_freespace.nec              # Parametric 4nec2 model: Straight Half-Wave Dipole
+│   └── bent_dipole145_freespace.nec         # Parametric 4nec2 model: Bent-Tip Dipole (Moxon Driven)
 ├── scripts/
-│   └── sweep_dipole_freespace.py       # Batch sweep runner using local 4nec2 NEC-2 engine
+│   ├── sweep_dipole_freespace.py            # Batch 4nec2 sweep runner: Straight Dipole
+│   └── sweep_bent_dipole_freespace.py       # Batch 4nec2 sweep runner: Constant-L Bent-Tip Dipole
 ├── data/
-│   ├── dipole145_freespace_lut.csv     # Full 4nec2 simulation lookup table (CSV)
-│   └── dipole145_freespace_lut.js      # Lookup table data bundle for offline/online web UI
+│   ├── dipole145_freespace_lut.json         # Straight Dipole JSON LUT (NEC deck + R/X per length)
+│   ├── dipole145_freespace_lut.js           # Same data as a JS global, so index.html works from file://
+│   ├── bent_dipole145_freespace_lut.json    # Bent-Tip Dipole JSON LUT (NEC deck + R/X per bend %)
+│   └── bent_dipole145_freespace_lut.js      # Same data as a JS global, so index.html works from file://
 └── README.md
 ```
+
+## JSON Lookup Table Format (`nec2-json-lut-v2`)
+
+```json
+{
+  "meta": { "schema": "nec2-json-lut-v2", "solver": "4nec2 nec2dxs1K5 ...", "scale": 100, "z0_ohm": 50.0 },
+  "freqs_mhz": [134.0, 134.25, "...", 157.0],
+  "entries": [
+    { "bend_pct": 22.0, "a_mm": 749.58, "b_mm": 105.71, "nec_code": "CM ...\nGW 1 33 ...\nEX 0 1 17 0 1 0\nFR 0 93 0 0 134.00 0.25\nXQ\nEN",
+      "r_x100": ["..."], "x_x100": ["..."] }
+  ]
+}
+```
+
+- `nec_code` is the exact deck sent to `nec2dxs1K5.exe`. You can paste it into 4nec2 and run it to reproduce the stored results.
+- `r_x100` / `x_x100` hold R and X in Ω × 100, one value per entry in `freqs_mhz`.
+- In the web page, the **antenna geometry view is drawn by parsing this NEC code** (`GW`, `SY`, `GS`, `EX` cards). It shows each wire, every segment boundary, wire junctions, and the feed segment. The footer checks the summed wire length, the feed segment, and the wire connections against the expected values, so a wrong deck shows up straight away.
 
 ## References
 
