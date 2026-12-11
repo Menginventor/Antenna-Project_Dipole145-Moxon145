@@ -212,8 +212,15 @@
       flex-shrink: 0;
     }
 
+    .controls-grid-5 {
+      display: grid;
+      grid-template-columns: 1.05fr 1.12fr 1.05fr 1.0fr 0.95fr;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 1120px) {
-      .controls-grid, .controls-grid-4 {
+      .controls-grid, .controls-grid-4, .controls-grid-5 {
         grid-template-columns: 1fr;
       }
     }
@@ -881,6 +888,32 @@
     .plots-stage.layout-two-6 > #ePanelPat { grid-column: 3; grid-row: 1; }
     .plots-stage.layout-two-6 > #ePanelNec { grid-column: 3; grid-row: 2; }
 
+    /* Moxon Tab Layouts */
+    .plots-stage.layout-mox-4 {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-mox-5 {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, 0.98fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-mox-5 > #mPanelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-mox-5 > #mPanelSwr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-mox-5 > #mPanelCurr { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-mox-5 > #mPanelSmith { grid-column: 2; grid-row: 2; }
+    .plots-stage.layout-mox-5 > #mPanelPat { grid-column: 3; grid-row: 1 / span 2; }
+
+    .plots-stage.layout-mox-6 {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, 0.98fr);
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .plots-stage.layout-mox-6 > #mPanelImp { grid-column: 1; grid-row: 1; }
+    .plots-stage.layout-mox-6 > #mPanelSwr { grid-column: 1; grid-row: 2; }
+    .plots-stage.layout-mox-6 > #mPanelCurr { grid-column: 2; grid-row: 1; }
+    .plots-stage.layout-mox-6 > #mPanelSmith { grid-column: 2; grid-row: 2; }
+    .plots-stage.layout-mox-6 > #mPanelPat { grid-column: 3; grid-row: 1; }
+    .plots-stage.layout-mox-6 > #mPanelNec { grid-column: 3; grid-row: 2; }
+
     .role-badge {
       display: inline-block;
       padding: 1px 6px;
@@ -951,6 +984,10 @@
         <button class="tab-btn" id="tabBtnTwoElem" data-tab-target="tabViewTwoElem" type="button">
           3 · 2-Element Dipole
           <span class="tab-pill-tag">Driven + Passive · Pattern &amp; Currents</span>
+        </button>
+        <button class="tab-btn" id="tabBtnMoxon" data-tab-target="tabViewMoxon" type="button">
+          4 · Moxon Rectangle
+          <span class="tab-pill-tag">NEC-2 WASM Live · Tip Gap 2–100 mm</span>
         </button>
       </div>
       <span class="tab-nav-hint">3/8" (9.525 mm OD) Al Tube · 4nec2 Double-Precision MoM</span>
@@ -1928,6 +1965,352 @@
             </div>
             <div class="nec-code-wrap">
               <textarea id="eNecTextarea" class="nec-textarea" readonly spellcheck="false" aria-label="4nec2 2-element NEC code"></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: MOXON RECTANGLE (LIVE NEC-2 WEBASSEMBLY SOLVER)                -->
+    <!-- ===================================================================== -->
+    <div class="tab-view" id="tabViewMoxon">
+      <div id="mErrorBanner" class="error-banner" style="display:none;align-items:center;justify-content:space-between;gap:10px;">
+        <span id="mErrorText"></span>
+        <button class="action-btn active" id="mBtnSnapValidD" type="button" style="display:none;">Snap D to Valid</button>
+      </div>
+
+      <!-- Header + Show/Hide Panels & Auto-Layout Bar -->
+      <header>
+        <div class="title-group">
+          <h1>
+            E26BYK Moxon Rectangle
+            <span class="badge">NEC-2 WASM</span>
+          </h1>
+          <span class="subtitle">
+            Auto-Folded to Match Tip Gap G · 3/8" Al Tube ·
+            <strong style="color:var(--text)" id="mFoldSummaryPill">A=750, B₁=105, B₂=145 mm</strong> ·
+            <span id="mSolverStatusPill" style="color:var(--ok);font-weight:600;">Ready</span>
+          </span>
+        </div>
+
+        <div class="view-toolbar">
+          <span class="toolbar-label">Panels:</span>
+          <button class="toggle-pill active" data-mpanel="mPanelGeom"><span class="check-box">✓</span>Geometry</button>
+          <button class="toggle-pill active" data-mpanel="mPanelImp"><span class="check-box">✓</span>Impedance &amp; R</button>
+          <button class="toggle-pill active" data-mpanel="mPanelCurr"><span class="check-box">✓</span>Currents &amp; Phase</button>
+          <button class="toggle-pill active" data-mpanel="mPanelPat"><span class="check-box">✓</span>Radiation Pattern</button>
+          <button class="toggle-pill active" data-mpanel="mPanelSwr"><span class="check-box">✓</span>VSWR</button>
+          <button class="toggle-pill active" data-mpanel="mPanelSmith"><span class="check-box">✓</span>Smith Chart</button>
+          <button class="toggle-pill" data-mpanel="mPanelNec"><span class="check-box">✓</span>4nec2 Code</button>
+
+          <span class="toolbar-divider"></span>
+          <span class="toolbar-label">Layout:</span>
+          <select id="mLayoutModeSelect" class="layout-select" title="Choose panel arrangement">
+            <option value="auto" selected>Auto Fit</option>
+            <option value="columns">Side-by-Side Row</option>
+            <option value="stack">Vertical Stack</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- 5-Column Controls: Driven L1, Passive L2, Spacing D, Tip Gap G (2-20 mm), Frequency f -->
+      <section class="controls-grid-5">
+        <!-- Driven Length (L1) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Driven (L₁)</span>
+            <span class="control-meta">B₁: <strong id="mB1Display">105 mm</strong></span>
+            <span class="control-value" id="mL1Display">960 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="mL1Dec50" title="-50 mm">-50</button>
+            <button class="step-btn" id="mL1Dec" title="-5 mm">-5</button>
+            <input type="range" id="mL1Slider" min="750" max="1500" step="5" value="960" />
+            <button class="step-btn" id="mL1Inc" title="+5 mm">+5</button>
+            <button class="step-btn" id="mL1Inc50" title="+50 mm">+50</button>
+            <input type="number" id="mL1Input" class="num-input" min="750" max="1500" step="5" value="960" />
+          </div>
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button class="preset-btn" data-ml1="880">880</button>
+            <button class="preset-btn" data-ml1="960">960</button>
+            <button class="preset-btn" data-ml1="1000">1000</button>
+            <button class="preset-btn" data-ml1="1200">1200</button>
+          </div>
+        </div>
+
+        <!-- Passive Length (L2) -->
+        <div class="panel" id="mL2Panel">
+          <div class="control-header">
+            <span class="control-label">Passive (L₂) <span id="mRoleBadge" class="role-badge role-ref">Reflector</span></span>
+            <button class="action-btn active" id="mBtnTogglePassive" type="button" style="padding:1px 6px;font-size:0.67rem;" title="Remove or restore passive element">Passive: ON</button>
+            <span class="control-value" id="mL2Display">1040 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="mL2Dec50" title="-50 mm">-50</button>
+            <button class="step-btn" id="mL2Dec" title="-5 mm">-5</button>
+            <input type="range" id="mL2Slider" min="750" max="1500" step="5" value="1040" />
+            <button class="step-btn" id="mL2Inc" title="+5 mm">+5</button>
+            <button class="step-btn" id="mL2Inc50" title="+50 mm">+50</button>
+            <input type="number" id="mL2Input" class="num-input" min="750" max="1500" step="5" value="1040" />
+          </div>
+          <div class="presets-row">
+            <span>B₂: <strong id="mB2Display">145 mm</strong></span>
+            <button class="preset-btn" data-ml2="900">900</button>
+            <button class="preset-btn" data-ml2="1040">1040</button>
+            <button class="preset-btn" data-ml2="1100">1100</button>
+            <button class="preset-btn" data-ml2="1300">1300</button>
+          </div>
+        </div>
+
+        <!-- Element Spacing (D) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Spacing (D)</span>
+            <span class="control-meta"><strong id="mDLamDisplay">0.131 λ</strong></span>
+            <span class="control-value" id="mDDisplay">270 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="mDDec50" title="-50 mm">-50</button>
+            <button class="step-btn" id="mDDec" title="-5 mm">-5</button>
+            <input type="range" id="mDSlider" min="100" max="1050" step="5" value="270" />
+            <button class="step-btn" id="mDInc" title="+5 mm">+5</button>
+            <button class="step-btn" id="mDInc50" title="+50 mm">+50</button>
+            <input type="number" id="mDInput" class="num-input" min="100" max="1050" step="5" value="270" />
+          </div>
+          <div class="presets-row">
+            <span>Presets:</span>
+            <button class="preset-btn" data-md="200">200</button>
+            <button class="preset-btn" data-md="270">270 (Moxon)</button>
+            <button class="preset-btn" data-md="500">500 (λ/4)</button>
+            <button class="preset-btn" data-md="800">800</button>
+          </div>
+        </div>
+
+        <!-- Tip Distance / Gap (G: 2 mm to 100 mm, step 2 mm) -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Tip Distance (G)</span>
+            <span class="control-meta">Span A: <strong id="mSpanADisplay">750 mm</strong></span>
+            <span class="control-value" id="mGDisplay">20 mm</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="mGDec4" title="-10 mm">-10</button>
+            <button class="step-btn" id="mGDec" title="-2 mm">-2</button>
+            <input type="range" id="mGSlider" min="2" max="100" step="2" value="20" />
+            <button class="step-btn" id="mGInc" title="+2 mm">+2</button>
+            <button class="step-btn" id="mGInc4" title="+10 mm">+10</button>
+            <input type="number" id="mGInput" class="num-input" min="2" max="100" step="2" value="20" />
+          </div>
+          <div class="presets-row">
+            <span>Gap:</span>
+            <button class="preset-btn" data-mg="2">2</button>
+            <button class="preset-btn" data-mg="20">20</button>
+            <button class="preset-btn" data-mg="40">40</button>
+            <button class="preset-btn" data-mg="70">70</button>
+            <button class="preset-btn" data-mg="100">100 mm</button>
+          </div>
+        </div>
+
+        <!-- Frequency & Options -->
+        <div class="panel">
+          <div class="control-header">
+            <span class="control-label">Frequency (f)</span>
+            <span class="control-meta">f_res: <strong id="mHeaderFresDisplay">—</strong></span>
+            <span class="control-value" id="mFreqDisplay">145.0 MHz</span>
+          </div>
+          <div class="slider-row">
+            <button class="step-btn" id="mFreqDec5" title="-5 MHz">-5</button>
+            <button class="step-btn" id="mFreqDec" title="-1 MHz">-1</button>
+            <input type="range" id="mFreqSlider" min="132" max="162" step="1" value="145" />
+            <button class="step-btn" id="mFreqInc" title="+1 MHz">+1</button>
+            <button class="step-btn" id="mFreqInc5" title="+5 MHz">+5</button>
+            <input type="number" id="mFreqInput" class="num-input" min="132" max="162" step="1" value="145" />
+          </div>
+          <div class="presets-row">
+            <button class="preset-btn" data-mfreq="145">145</button>
+            <button class="preset-btn" id="mBtnJumpRes">● f_res</button>
+            <button class="action-btn res-btn" id="mBtnFollowRes" title="Auto-follow resonant frequency">Follow</button>
+            <button class="action-btn" id="mBtnToggleZMag">|Z|</button>
+            <button class="action-btn active" id="mBtnSwrZoom">SWR 5:1</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Workspace Stage -->
+      <section class="workspace-stage">
+        <!-- Left Dock: Moxon Geometry SVG -->
+        <div class="dipole-card bent-geom-card" id="mPanelGeom">
+          <div class="card-top-bar" style="margin-bottom:2px;">
+            <div>
+              <div class="plot-title">Moxon Rectangle Geometry</div>
+              <div class="plot-subtitle">Auto-folded to match Tip Gap G</div>
+            </div>
+            <button class="hide-btn" data-mhide="mPanelGeom" title="Hide Geometry">✕</button>
+          </div>
+
+          <div class="dipole-svg-wrap">
+            <svg id="mGeomSvg" viewBox="0 0 284 520" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+
+          <div class="dipole-footer">
+            <div class="dipole-footer-row">
+              <span>f_res (X=0) / R_res:</span>
+              <strong id="mGeomFresLabel" style="color:var(--res-color);">—</strong>
+            </div>
+            <div class="dipole-footer-row">
+              <span>Current |I₂|/|I₁| &amp; Δφ:</span>
+              <strong id="mGeomCurrLabel" style="color:var(--accent);">—</strong>
+            </div>
+            <div class="dipole-footer-row">
+              <span>Max Gain / F/B Ratio:</span>
+              <strong id="mGeomGainLabel" style="color:var(--ok);">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty Fallback -->
+        <div class="empty-stage" id="mEmptyStage">
+          <span>All panels are currently hidden.</span>
+          <button class="action-btn active" id="mBtnRestoreDefault">Restore Default View</button>
+        </div>
+
+        <!-- Right Dynamic Auto-Layout Stage -->
+        <div class="plots-stage layout-mox-5" id="mPlotsStage">
+          <!-- Plot 1: Impedance & Resistance -->
+          <div class="plot-card" id="mPanelImp">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Impedance &amp; Resistance vs. f</span>
+                <span class="plot-subtitle" id="mImpSub">Moxon</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:var(--r-color)"></span>R (Ω)</span>
+                  <span class="legend-item"><span class="swatch" style="background:var(--x-color)"></span>X (Ω)</span>
+                  <span class="legend-item" id="mLegZMag" style="display:none;"><span class="swatch" style="background:var(--z-color)"></span>|Z|</span>
+                  <span class="legend-item" style="color:#fef08a;">● f_res</span>
+                </div>
+                <button class="hide-btn" data-mhide="mPanelImp" title="Hide Impedance">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="mImpReadoutMain">Z = —</span>
+              <span class="readout-secondary" id="mImpReadoutRes">● f_res: —</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="mCanvasImp"></canvas></div>
+          </div>
+
+          <!-- Plot 2: Radiation Pattern (Fixed +10 dBi) -->
+          <div class="plot-card" id="mPanelPat">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Radiation Pattern (H-Plane, θ=90°)</span>
+                <span class="plot-subtitle" id="mPatSub">f = 145.0 MHz</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>Gain (dBi)</span>
+                  <span class="legend-item"><span class="swatch" style="background:rgba(251,191,36,0.6)"></span>2.15 dBi</span>
+                </div>
+                <button class="hide-btn" data-mhide="mPanelPat" title="Hide Radiation Pattern">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="mPatReadoutMain">Max Gain = —</span>
+              <span class="readout-secondary" id="mPatReadoutFb">F/B = —</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="mCanvasPat"></canvas></div>
+          </div>
+
+          <!-- Plot 3: Element Currents & Phase Shift -->
+          <div class="plot-card" id="mPanelCurr">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Element Currents &amp; Phase Shift</span>
+                <span class="plot-subtitle" id="mCurrSub">Center Segments (1 V Exc.)</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>|I₁| (mA)</span>
+                  <span class="legend-item"><span class="swatch" style="background:#fbbf24"></span>|I₂| (mA)</span>
+                  <span class="legend-item"><span class="swatch" style="background:#f472b6"></span>Δφ (°)</span>
+                </div>
+                <button class="hide-btn" data-mhide="mPanelCurr" title="Hide Currents">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="mCurrReadoutMain">|I₁| = — · |I₂| = —</span>
+              <span class="readout-secondary" id="mCurrReadoutPhase">Δφ = —</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="mCanvasCurr"></canvas></div>
+          </div>
+
+          <!-- Plot 4: VSWR -->
+          <div class="plot-card" id="mPanelSwr">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">VSWR (50 Ω) vs. Frequency</span>
+                <span class="plot-subtitle" id="mSwrSub">Z₀ = 50 Ω</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item"><span class="swatch" style="background:var(--swr-color)"></span>VSWR</span>
+                  <span class="legend-item" style="color:#fbcfe8;">◆ Min SWR</span>
+                </div>
+                <button class="hide-btn" data-mhide="mPanelSwr" title="Hide VSWR">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="mSwrReadoutMain">VSWR = —</span>
+              <span class="readout-secondary" id="mSwrReadoutMin">◆ Min SWR: —</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="mCanvasSwr"></canvas></div>
+          </div>
+
+          <!-- Plot 5: Smith Chart -->
+          <div class="plot-card" id="mPanelSmith">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">Smith Chart (Z₀ = 50 Ω)</span>
+                <span class="plot-subtitle" id="mSmithSub">132–162 MHz</span>
+              </div>
+              <div class="card-right-head">
+                <div class="legend">
+                  <span class="legend-item" style="color:#38bdf8;">▲ f</span>
+                  <span class="legend-item" style="color:#fbcfe8;">◆ Min SWR</span>
+                  <span class="legend-item" style="color:#fef08a;">● X=0</span>
+                </div>
+                <button class="hide-btn" data-mhide="mPanelSmith" title="Hide Smith Chart">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="mSmithReadoutMain">z = —</span>
+              <span class="readout-secondary" id="mSmithReadoutGamma">|Γ| = —</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="mCanvasSmith"></canvas></div>
+          </div>
+
+          <!-- Panel 6 (Toggleable): 4nec2 Code Box -->
+          <div class="plot-card hidden-panel" id="mPanelNec">
+            <div class="card-top-bar">
+              <div class="title-inline">
+                <span class="plot-title">4nec2 Simulation Code (.nec)</span>
+                <span class="plot-subtitle" id="mNecFileSub">moxon145.nec</span>
+              </div>
+              <div class="card-right-head">
+                <button class="action-btn active" id="mBtnCopyNec" type="button">Copy NEC</button>
+                <button class="action-btn" id="mBtnDownloadNec" type="button">Save .nec</button>
+                <button class="hide-btn" data-mhide="mPanelNec" title="Hide 4nec2 Code">✕</button>
+              </div>
+            </div>
+            <div class="plot-readout">
+              <span class="readout-primary" id="mNecSummary" style="font-size:0.76rem;">GW 1..6 · NEC-2 WASM</span>
+              <span class="readout-secondary">Exact simulated NEC-2 deck</span>
+            </div>
+            <div class="nec-code-wrap">
+              <textarea id="mNecTextarea" class="nec-textarea" readonly spellcheck="false" aria-label="4nec2 Moxon NEC code"></textarea>
             </div>
           </div>
         </div>
@@ -3770,6 +4153,8 @@
           history.replaceState(null, "", "#bent");
         } else if (targetId === "tabViewTwoElem") {
           history.replaceState(null, "", "#2elem");
+        } else if (targetId === "tabViewMoxon") {
+          history.replaceState(null, "", "#moxon");
         } else {
           history.replaceState(null, "", window.location.pathname + window.location.search);
         }
@@ -7326,6 +7711,1062 @@
 
       if (window.location.hash === "#2elem" && window.__switchAntennaTab) {
         window.__switchAntennaTab("tabViewTwoElem");
+      }
+    })();
+
+    // =========================================================================
+    // TAB 4: MOXON RECTANGLE (LIVE NEC-2 WEBASSEMBLY SOLVER IN WEB WORKER)
+    // =========================================================================
+    (function () {
+      const Z0 = 50.0;
+      const NUM_PHIS = 25;
+      const PHI_STEP = 7.5;
+      const PHIS = Array.from({ length: NUM_PHIS }, (_, i) => i * PHI_STEP);
+      const MIN_A_MM = 40.0;
+
+      const mState = {
+        l1: 960,
+        l2: 1040,
+        d: 270,
+        g: 20,
+        fMhz: 145,
+        passiveEnabled: true,
+        followRes: false,
+        showZMag: false,
+        swrMaxY: 5.0,
+        hoverFi: null,
+        hoverPhiDeg: null,
+        layoutMode: "auto",
+        visible: {
+          mPanelGeom: true,
+          mPanelImp: true,
+          mPanelCurr: true,
+          mPanelPat: true,
+          mPanelSwr: true,
+          mPanelSmith: true,
+          mPanelNec: false,
+        },
+      };
+
+      const errBanner = document.getElementById("mErrorBanner");
+      const errText = document.getElementById("mErrorText");
+      const btnSnapD = document.getElementById("mBtnSnapValidD");
+      const statusPill = document.getElementById("mSolverStatusPill");
+      const foldPill = document.getElementById("mFoldSummaryPill");
+
+      // Persistent in-memory LRU cache (200 points -> 0 ms on revisit)
+      const MAX_CACHE = 200;
+      const simCache = new Map();
+      let currentSim = null;
+      let lastInvalidGeom = null;
+
+      function cacheKey(s) {
+        return `${s.l1}|${s.l2}|${s.d}|${s.g}|${s.passiveEnabled ? 1 : 0}`;
+      }
+
+      function solveGeomLocal(l1, l2, d, g) {
+        const aMm = (l1 + l2) / 2 - (d - g);
+        const b1Mm = (l1 - aMm) / 2;
+        const b2Mm = (l2 - aMm) / 2;
+        const minD = Math.ceil(Math.abs(l1 - l2) / 2 + g);
+        const maxD = Math.floor((l1 + l2) / 2 - MIN_A_MM + g);
+        let valid = true, reason = null;
+        if (b1Mm < -1e-6 || b2Mm < -1e-6) {
+          valid = false;
+          reason = `Infeasible fold: Spacing D (${d} mm) is too small for |L₁ − L₂| = ${Math.abs(l1 - l2)} mm & G = ${g} mm. Need D ≥ ${minD} mm.`;
+        } else if (aMm < MIN_A_MM - 1e-6) {
+          valid = false;
+          reason = `Infeasible fold: Spacing D (${d} mm) is too large (center span A = ${aMm.toFixed(1)} mm < ${MIN_A_MM} mm). Need D ≤ ${maxD} mm.`;
+        }
+        return { valid, reason, minD, maxD, aMm: Math.max(0, aMm), b1Mm: Math.max(0, b1Mm), b2Mm: Math.max(0, b2Mm) };
+      }
+
+      // Web Worker management (latest-request-wins queue)
+      let worker = null;
+      let workerBusy = false;
+      let pendingReq = null;
+      let reqCounter = 0;
+
+      function initWorker() {
+        if (worker) return worker;
+        worker = new Worker("./wasm/moxon_worker.js", { type: "module" });
+        worker.onmessage = (ev) => {
+          workerBusy = false;
+          const msg = ev.data;
+          if (msg.valid) {
+            const freqs = msg.freqs;
+            const nF = freqs.length;
+            const SWR = new Float32Array(nF);
+            for (let fi = 0; fi < nF; fi++) {
+              const r = msg.R[fi], x = msg.X[fi];
+              const num = Math.hypot(r - Z0, x), den = Math.hypot(r + Z0, x);
+              const g = den > 0 ? num / den : 1;
+              SWR[fi] = g >= 0.998 ? 999 : (1 + g) / (1 - g);
+            }
+            const resObj = {
+              freqs, R: msg.R, X: msg.X, SWR,
+              I1M: msg.I1M, I1P: msg.I1P, I2M: msg.I2M, I2P: msg.I2P,
+              PAT: msg.PAT, geom: msg.geom, deck: msg.deck,
+              segInfo: msg.segInfo, elapsedMs: msg.elapsedMs,
+              key: msg._key,
+            };
+            simCache.set(resObj.key, resObj);
+            while (simCache.size > MAX_CACHE) simCache.delete(simCache.keys().next().value);
+            if (resObj.key === cacheKey(mState)) {
+              currentSim = resObj;
+              errBanner.style.display = "none";
+              statusPill.textContent = `WASM ${resObj.elapsedMs.toFixed(0)} ms (${simCache.size} cached)`;
+              statusPill.style.color = "var(--ok)";
+              if (mState.followRes) {
+                const ri = getResInfo(currentSim);
+                if (ri) mState.fMhz = Math.round(Math.max(132, Math.min(162, ri.fRes)));
+              }
+              renderMoxonAll();
+            }
+          } else {
+            lastInvalidGeom = msg.geom;
+            errText.textContent = msg.geom.reason || "Invalid Moxon geometry";
+            btnSnapD.style.display = (msg.geom && msg.geom.minD != null) ? "inline-block" : "none";
+            errBanner.style.display = "flex";
+            statusPill.textContent = "Invalid geometry";
+            statusPill.style.color = "var(--danger)";
+          }
+          if (pendingReq) {
+            const next = pendingReq;
+            pendingReq = null;
+            dispatchToWorker(next);
+          }
+        };
+        worker.onerror = (err) => {
+          workerBusy = false;
+          errText.textContent = `WASM Worker error: ${err.message || err}. Ensure the page is served via http:// (not file://).`;
+          btnSnapD.style.display = "none";
+          errBanner.style.display = "flex";
+          statusPill.textContent = "WASM error";
+          statusPill.style.color = "var(--danger)";
+        };
+        return worker;
+      }
+
+      function dispatchToWorker(params) {
+        const w = initWorker();
+        workerBusy = true;
+        statusPill.textContent = "Solving NEC-2 WASM…";
+        statusPill.style.color = "var(--accent)";
+        const reqId = ++reqCounter;
+        const key = params.key;
+        // Attach key via closure map? Easier: store activeKey on worker!
+        const origHandler = w.onmessage;
+        w.onmessage = (ev) => {
+          ev.data._key = key;
+          w.onmessage = origHandler;
+          origHandler(ev);
+        };
+        w.postMessage({
+          reqId,
+          l1Mm: params.l1,
+          l2Mm: params.l2,
+          dMm: params.d,
+          gMm: params.g,
+          passiveOn: params.passiveEnabled,
+        });
+      }
+
+      function requestMoxonSolve() {
+        syncControlDisplays();
+        const geom = solveGeomLocal(mState.l1, mState.l2, mState.d, mState.g);
+        if (!geom.valid) {
+          lastInvalidGeom = geom;
+          errText.textContent = geom.reason;
+          btnSnapD.style.display = "inline-block";
+          errBanner.style.display = "flex";
+          statusPill.textContent = "Infeasible fold";
+          statusPill.style.color = "var(--danger)";
+          if (mState.visible.mPanelGeom) {
+            drawMoxonGeomSvg(document.getElementById("mGeomSvg"), geom, null, mState.passiveEnabled, null);
+          }
+          return;
+        }
+        errBanner.style.display = "none";
+        const key = cacheKey(mState);
+        if (simCache.has(key)) {
+          const hit = simCache.get(key);
+          simCache.delete(key); simCache.set(key, hit);
+          currentSim = hit;
+          statusPill.textContent = `Cached (${simCache.size} pts)`;
+          statusPill.style.color = "var(--ok)";
+          if (mState.followRes) {
+            const ri = getResInfo(currentSim);
+            if (ri) mState.fMhz = Math.round(Math.max(132, Math.min(162, ri.fRes)));
+          }
+          renderMoxonAll();
+          return;
+        }
+        const params = { l1: mState.l1, l2: mState.l2, d: mState.d, g: mState.g, passiveEnabled: mState.passiveEnabled, key };
+        if (workerBusy) {
+          pendingReq = params;
+          statusPill.textContent = "Queued…";
+          statusPill.style.color = "var(--accent)";
+        } else {
+          dispatchToWorker(params);
+        }
+      }
+
+      function wrapDeg180(deg) { return ((deg + 180) % 360 + 360) % 360 - 180; }
+
+      function getResInfo(sim) {
+        if (!sim) return null;
+        for (let fi = 0; fi < sim.freqs.length - 1; fi++) {
+          const x1 = sim.X[fi], x2 = sim.X[fi + 1];
+          if (x1 <= 0 && x2 >= 0) {
+            const t = Math.abs(x2 - x1) > 1e-9 ? -x1 / (x2 - x1) : 0;
+            const fRes = sim.freqs[fi] + t * (sim.freqs[fi + 1] - sim.freqs[fi]);
+            const rRes = sim.R[fi] + t * (sim.R[fi + 1] - sim.R[fi]);
+            if (rRes < 350) return { fRes, rRes };
+          }
+        }
+        return null;
+      }
+
+      function getMinSwrInfo(sim) {
+        let bestFi = 0, bestS = Infinity;
+        for (let fi = 0; fi < sim.freqs.length; fi++) {
+          if (sim.SWR[fi] < bestS) { bestS = sim.SWR[fi]; bestFi = fi; }
+        }
+        let exactF = sim.freqs[bestFi], exactS = bestS;
+        const isEdge = bestFi === 0 || bestFi === sim.freqs.length - 1;
+        if (!isEdge) {
+          const y1 = sim.SWR[bestFi - 1], y2 = bestS, y3 = sim.SWR[bestFi + 1];
+          const denom = y1 - 2 * y2 + y3;
+          if (Math.abs(denom) > 1e-9) {
+            const d = 0.5 * (y1 - y3) / denom;
+            if (Math.abs(d) <= 1) {
+              exactF = sim.freqs[bestFi] + d * (sim.freqs[1] - sim.freqs[0]);
+              exactS = y2 - 0.25 * (y1 - y3) * d;
+            }
+          }
+        }
+        return { bestFi, minSwr: bestS, exactF, exactS, isEdge };
+      }
+
+      function getPatMetrics(sim, fi) {
+        const base = fi * NUM_PHIS;
+        const gPlusX = sim.PAT[base];
+        const gMinusX = sim.PAT[base + NUM_PHIS - 1];
+        let maxG = -999, maxPi = 0;
+        for (let pi = 0; pi < NUM_PHIS; pi++) {
+          const g = sim.PAT[base + pi];
+          if (g > maxG) { maxG = g; maxPi = pi; }
+        }
+        const mainDir = gPlusX >= gMinusX ? "+X" : "−X";
+        const fbDb = Math.abs(gPlusX - gMinusX);
+        const thresh = maxG - 3.0;
+        let bw3 = null;
+        if (maxPi === 0) {
+          for (let pi = 0; pi < NUM_PHIS - 1; pi++) {
+            const g1 = sim.PAT[base + pi], g2 = sim.PAT[base + pi + 1];
+            if (g1 >= thresh && g2 < thresh) {
+              bw3 = 2 * (PHIS[pi] + ((g1 - thresh) / Math.max(1e-6, g1 - g2)) * PHI_STEP);
+              break;
+            }
+          }
+        } else if (maxPi === NUM_PHIS - 1) {
+          for (let pi = NUM_PHIS - 1; pi > 0; pi--) {
+            const g1 = sim.PAT[base + pi], g2 = sim.PAT[base + pi - 1];
+            if (g1 >= thresh && g2 < thresh) {
+              bw3 = 2 * ((180 - PHIS[pi]) + ((g1 - thresh) / Math.max(1e-6, g1 - g2)) * PHI_STEP);
+              break;
+            }
+          }
+        }
+        return { maxG, gPlusX, gMinusX, mainDir, fbDb, bw3 };
+      }
+
+      function prepCanvas(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.max(120, Math.floor(rect.width));
+        const h = Math.max(90, Math.floor(rect.height));
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function niceStep(range, targetTicks) {
+        const rough = range / Math.max(1, targetTicks);
+        const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(rough, 1e-6))));
+        const norm = rough / pow10;
+        if (norm <= 1.2) return 1 * pow10;
+        if (norm <= 2.5) return 2 * pow10;
+        if (norm <= 6) return 5 * pow10;
+        return 10 * pow10;
+      }
+
+      function drawMoxonGeomSvg(svg, geom, sim, passiveOn, patInfo) {
+        const W = 284, H = 520;
+        const maxZ = Math.max(geom.aMm + 80, 900);
+        const maxX = Math.max(mState.d + 60, 420);
+        const scale = Math.min(310 / maxZ, 155 / maxX);
+        const x1 = Math.max(54, (W - mState.d * scale) / 2);
+        const x2 = x1 + mState.d * scale;
+        const cy = 248;
+        const hA = (geom.aMm * scale) / 2;
+        const b1Px = geom.b1Mm * scale;
+        const b2Px = geom.b2Mm * scale;
+
+        const fi = sim ? Math.max(0, Math.min(sim.freqs.length - 1, Math.round(mState.fMhz - sim.freqs[0]))) : 0;
+        const i1Mag = sim ? sim.I1M[fi] : 0;
+        const i1Ph = sim ? sim.I1P[fi] : 0;
+        const i2Mag = sim ? sim.I2M[fi] : 0;
+        const i2Ph = sim ? sim.I2P[fi] : 0;
+        const dPhi = wrapDeg180(i2Ph - i1Ph);
+        const ratio = i1Mag > 1e-4 ? i2Mag / i1Mag : 0;
+
+        const beamBanner = patInfo && passiveOn ? (() => {
+          const beamRight = patInfo.gPlusX >= patInfo.gMinusX;
+          const bx1 = beamRight ? x1 - 10 : x2 + 10;
+          const bx2 = beamRight ? x2 + 30 : x1 - 30;
+          return `
+            <line x1="${bx1}" y1="44" x2="${bx2}" y2="44" stroke="#34d399" stroke-width="2.2" marker-end="url(#mArrGreen)" />
+            <text x="${W / 2}" y="22" fill="#34d399" font-size="10.5" font-weight="700" text-anchor="middle">
+              Main Beam → ${patInfo.mainDir} (${patInfo.maxG.toFixed(2)} dBi)
+            </text>`;
+        })() : `
+          <text x="${W / 2}" y="24" fill="#94a3b8" font-size="10.5" font-weight="700" text-anchor="middle">
+            ${geom.valid ? (passiveOn ? "Solving Moxon…" : "Driven Bent-Tip Only (Passive Removed)") : "Adjust Spacing D for Valid Fold"}
+          </text>`;
+
+        const passiveSvg = passiveOn && geom.valid ? `
+          <!-- Passive C-Shape (GW 4, 5, 6) -->
+          <path d="M ${x2 - b2Px} ${cy - hA} L ${x2} ${cy - hA} L ${x2} ${cy + hA} L ${x2 - b2Px} ${cy + hA}"
+                fill="none" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="${x2}" cy="${cy}" r="3.2" fill="#0d1428" stroke="#fbbf24" stroke-width="1.4" />
+
+          <!-- Highlighted Tip Gap G (top & bottom) -->
+          <line x1="${x1 + b1Px + 2}" y1="${cy - hA}" x2="${x2 - b2Px - 2}" y2="${cy - hA}" stroke="#f472b6" stroke-width="2.6" stroke-dasharray="2,2" />
+          <line x1="${x1 + b1Px + 2}" y1="${cy + hA}" x2="${x2 - b2Px - 2}" y2="${cy + hA}" stroke="#f472b6" stroke-width="2.6" stroke-dasharray="2,2" />
+          <text x="${(x1 + b1Px + x2 - b2Px) / 2}" y="${cy - hA - 10}" fill="#f9a8d4" font-size="10" font-weight="700" text-anchor="middle">G = ${mState.g} mm</text>
+
+          <!-- Spacing D Dimension -->
+          <line x1="${x1}" y1="${cy + hA + 26}" x2="${x2}" y2="${cy + hA + 26}" stroke="#38bdf8" stroke-width="1.4" marker-start="url(#mArrCyan)" marker-end="url(#mArrCyan)" />
+          <text x="${(x1 + x2) / 2}" y="${cy + hA + 42}" fill="#38bdf8" font-size="10" font-weight="700" text-anchor="middle">D = ${mState.d} mm</text>
+        ` : "";
+
+        svg.innerHTML = `
+          <defs>
+            <marker id="mArrCyan" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1 L 7 4 L 1 7 z" fill="#38bdf8" />
+            </marker>
+            <marker id="mArrGreen" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 1 1 L 7 4 L 1 7 z" fill="#34d399" />
+            </marker>
+          </defs>
+          <line x1="10" y1="${cy}" x2="${W - 10}" y2="${cy}" stroke="rgba(148,163,184,0.16)" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="${W - 8}" y="${cy - 5}" fill="#64748b" font-size="9.5" text-anchor="end">+X (0°)</text>
+          <text x="8" y="${cy - 5}" fill="#64748b" font-size="9.5" text-anchor="start">−X (180°)</text>
+          ${beamBanner}
+
+          ${geom.valid ? `
+            <!-- Driven C-Shape (GW 1, 2, 3) -->
+            <path d="M ${x1 + b1Px} ${cy - hA} L ${x1} ${cy - hA} L ${x1} ${cy + hA} L ${x1 + b1Px} ${cy + hA}"
+                  fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="${x1}" cy="${cy}" r="5.5" fill="#fb7185" stroke="#fff" stroke-width="1.4" />
+            <!-- Span A Dimension -->
+            <line x1="${x1 - 18}" y1="${cy - hA}" x2="${x1 - 18}" y2="${cy + hA}" stroke="rgba(148,163,184,0.55)" stroke-width="1.2" />
+            <text x="${x1 - 24}" y="${cy}" fill="#94a3b8" font-size="9.5" text-anchor="middle" transform="rotate(-90 ${x1 - 24} ${cy})">A = ${geom.aMm.toFixed(0)} mm</text>
+            ${passiveSvg}
+          ` : ""}
+
+          <!-- Folded Dimensions & Current Summary Box -->
+          <rect x="10" y="438" width="${W - 20}" height="72" rx="6" fill="rgba(18,25,49,0.92)" stroke="#27355c" stroke-width="1" />
+          <text x="18" y="454" fill="#cbd5e1" font-size="9.5" font-weight="700">A=${geom.aMm.toFixed(0)} · B₁=${geom.b1Mm.toFixed(0)} · B₂=${geom.b2Mm.toFixed(0)} · G=${mState.g} mm</text>
+          <text x="18" y="471" fill="#7dd3fc" font-size="9.8" font-weight="700">I₁: ${sim ? `${i1Mag.toFixed(2)} mA ∠ ${i1Ph >= 0 ? "+" : ""}${i1Ph.toFixed(1)}°` : "—"}</text>
+          <text x="18" y="487" fill="${passiveOn ? "#fde68a" : "#64748b"}" font-size="9.8" font-weight="700">${passiveOn ? (sim ? `I₂: ${i2Mag.toFixed(2)} mA ∠ ${i2Ph >= 0 ? "+" : ""}${i2Ph.toFixed(1)}°` : "I₂: —") : "I₂: — (Passive Removed)"}</text>
+          <text x="18" y="502" fill="${passiveOn ? "#f9a8d4" : "#64748b"}" font-size="9.8" font-weight="700">${passiveOn && sim ? `|I₂|/|I₁| = ${ratio.toFixed(3)} · Δφ = ${dPhi >= 0 ? "+" : ""}${dPhi.toFixed(1)}°` : "Moxon NEC-2 WASM"}</text>
+        `;
+      }
+
+      function drawMoxonXY(canvas, sim, fi, cfg) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { left: 46, right: 12, top: 10, bottom: 24 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
+        const freqs = sim.freqs, nF = freqs.length;
+        const xMin = freqs[0], xMax = freqs[nF - 1];
+        const yMin = cfg.yMin, yMax = cfg.yMax;
+        const xToPx = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+        const yToPx = (y) => pad.top + (1 - (y - yMin) / (yMax - yMin)) * ph;
+
+        ctx.fillStyle = "#0d1428"; ctx.fillRect(pad.left, pad.top, pw, ph);
+        ctx.fillStyle = "rgba(52, 211, 153, 0.09)"; ctx.fillRect(xToPx(144), pad.top, xToPx(146) - xToPx(144), ph);
+
+        const yStep = niceStep(yMax - yMin, Math.max(3, Math.min(7, Math.floor(ph / 36))));
+        ctx.font = "10px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        for (let y = Math.ceil(yMin / yStep) * yStep; y <= yMax + 1e-6; y += yStep) {
+          const py = yToPx(y);
+          ctx.strokeStyle = Math.abs(y) < 1e-6 ? "rgba(255,255,255,0.28)" : "rgba(148,163,184,0.12)";
+          ctx.lineWidth = Math.abs(y) < 1e-6 ? 1.3 : 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+          ctx.fillStyle = "#8fa1c7";
+          ctx.fillText(Math.abs(yStep) < 1 ? y.toFixed(1) : Math.round(y) + "", pad.left - 5, py);
+        }
+
+        const xStep = niceStep(xMax - xMin, Math.max(4, Math.min(9, Math.floor(pw / 55))));
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-6; x += xStep) {
+          const px = xToPx(x);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+          ctx.fillStyle = "#8fa1c7"; ctx.fillText(Math.round(x) + "", px, pad.top + ph + 4);
+        }
+
+        ctx.save(); ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+        if (cfg.hLines) {
+          for (const hl of cfg.hLines) {
+            if (hl.y >= yMin && hl.y <= yMax) {
+              const py = yToPx(hl.y);
+              ctx.strokeStyle = hl.color; ctx.lineWidth = 1.1; ctx.setLineDash([4, 4]);
+              ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+              ctx.setLineDash([]);
+              if (hl.label) { ctx.fillStyle = hl.color; ctx.textAlign = "left"; ctx.textBaseline = "bottom"; ctx.fillText(hl.label, pad.left + 4, py - 2); }
+            }
+          }
+        }
+        for (const s of cfg.series) {
+          ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2.1; ctx.setLineDash(s.dash || []);
+          ctx.beginPath();
+          for (let k = 0; k < nF; k++) {
+            const px = xToPx(freqs[k]);
+            const v = Math.max(yMin - (yMax - yMin) * 0.25, Math.min(yMax + (yMax - yMin) * 0.25, s.data[k]));
+            const py = yToPx(v);
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+        const curPx = xToPx(freqs[fi]);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(curPx, pad.top); ctx.lineTo(curPx, pad.top + ph); ctx.stroke(); ctx.setLineDash([]);
+        for (const s of cfg.series) {
+          const val = s.data[fi];
+          if (val >= yMin && val <= yMax) {
+            ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(curPx, yToPx(val), 3.7, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.4; ctx.stroke();
+          }
+        }
+        if (cfg.marker && cfg.marker.x >= xMin && cfg.marker.x <= xMax && cfg.marker.y >= yMin && cfg.marker.y <= yMax) {
+          ctx.fillStyle = cfg.marker.color; ctx.beginPath(); ctx.arc(xToPx(cfg.marker.x), yToPx(cfg.marker.y), 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        if (mState.hoverFi !== null && mState.hoverFi < nF) {
+          const hfi = mState.hoverFi, hx = xToPx(freqs[hfi]);
+          ctx.strokeStyle = "rgba(56,189,248,0.45)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(hx, pad.top); ctx.lineTo(hx, pad.top + ph); ctx.stroke();
+          const lines = [`f = ${freqs[hfi].toFixed(1)} MHz`, ...cfg.series.map((s) => `${s.name}: ${s.fmt(s.data[hfi])}`)];
+          ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+          let bw = 0; for (const ln of lines) bw = Math.max(bw, ctx.measureText(ln).width);
+          bw += 14; const bh = lines.length * 14 + 8;
+          const bx = hx + 10 + bw > pad.left + pw ? hx - bw - 10 : hx + 10;
+          ctx.fillStyle = "rgba(11,16,32,0.94)"; ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(bx, pad.top + 6, bw, bh, 5); ctx.fill(); ctx.stroke();
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          lines.forEach((ln, k) => { ctx.fillStyle = k === 0 ? "#e8eefc" : "#9fb0d6"; ctx.fillText(ln, bx + 7, pad.top + 11 + k * 14); });
+        }
+        ctx.restore();
+        ctx.strokeStyle = "#27355c"; ctx.lineWidth = 1; ctx.strokeRect(pad.left, pad.top, pw, ph);
+        canvas._plotBox = { pad, pw, ph };
+      }
+
+      function drawMoxonCurrents(canvas, sim, fi, passiveOn) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const pad = { left: 44, right: 44, top: 10, bottom: 24 };
+        const pw = Math.max(40, w - pad.left - pad.right);
+        const ph = Math.max(30, h - pad.top - pad.bottom);
+        const freqs = sim.freqs, nF = freqs.length;
+        const xMin = freqs[0], xMax = freqs[nF - 1];
+        const dpArr = new Float32Array(nF);
+        let maxI = 10;
+        for (let k = 0; k < nF; k++) {
+          maxI = Math.max(maxI, sim.I1M[k], passiveOn ? sim.I2M[k] : 0);
+          dpArr[k] = wrapDeg180(sim.I2P[k] - sim.I1P[k]);
+        }
+        const iMax = Math.ceil((maxI * 1.12) / 5) * 5;
+        const xToPx = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * pw;
+        const iToPx = (v) => pad.top + (1 - v / Math.max(1, iMax)) * ph;
+        const phToPx = (deg) => pad.top + (1 - (deg + 180) / 360) * ph;
+
+        ctx.fillStyle = "#0d1428"; ctx.fillRect(pad.left, pad.top, pw, ph);
+        ctx.fillStyle = "rgba(52, 211, 153, 0.09)"; ctx.fillRect(xToPx(144), pad.top, xToPx(146) - xToPx(144), ph);
+
+        const iStep = niceStep(iMax, Math.max(3, Math.min(6, Math.floor(ph / 36))));
+        ctx.font = "10px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+        for (let v = 0; v <= iMax + 1e-6; v += iStep) {
+          const py = iToPx(v);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+          ctx.fillStyle = "#7dd3fc"; ctx.fillText(Math.round(v) + "", pad.left - 5, py);
+        }
+        ctx.textAlign = "left";
+        for (const deg of [-180, -90, 0, 90, 180]) {
+          const py = phToPx(deg);
+          if (deg === 0) {
+            ctx.strokeStyle = "rgba(244,114,182,0.25)"; ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke(); ctx.setLineDash([]);
+          }
+          ctx.fillStyle = "#f9a8d4"; ctx.fillText((deg > 0 ? "+" : "") + deg + "°", pad.left + pw + 4, py);
+        }
+        const xStep = niceStep(xMax - xMin, Math.max(4, Math.min(9, Math.floor(pw / 55))));
+        ctx.textAlign = "center"; ctx.textBaseline = "top";
+        for (let x = Math.ceil(xMin / xStep) * xStep; x <= xMax + 1e-6; x += xStep) {
+          const px = xToPx(x);
+          ctx.strokeStyle = "rgba(148,163,184,0.12)"; ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+          ctx.fillStyle = "#8fa1c7"; ctx.fillText(Math.round(x) + "", px, pad.top + ph + 4);
+        }
+
+        ctx.save(); ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.1; ctx.beginPath();
+        for (let k = 0; k < nF; k++) { const px = xToPx(freqs[k]), py = iToPx(sim.I1M[k]); if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+        ctx.stroke();
+
+        if (passiveOn) {
+          ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.1; ctx.beginPath();
+          for (let k = 0; k < nF; k++) { const px = xToPx(freqs[k]), py = iToPx(sim.I2M[k]); if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+          ctx.stroke();
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1.9; ctx.setLineDash([5, 3]); ctx.beginPath();
+          for (let k = 0; k < nF; k++) {
+            const px = xToPx(freqs[k]), py = phToPx(dpArr[k]);
+            if (k === 0 || Math.abs(dpArr[k] - dpArr[k - 1]) > 180) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        const curPx = xToPx(freqs[fi]);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(curPx, pad.top); ctx.lineTo(curPx, pad.top + ph); ctx.stroke(); ctx.setLineDash([]);
+        const dots = passiveOn ? [[iToPx(sim.I1M[fi]), "#38bdf8"], [iToPx(sim.I2M[fi]), "#fbbf24"], [phToPx(dpArr[fi]), "#f472b6"]] : [[iToPx(sim.I1M[fi]), "#38bdf8"]];
+        for (const [py, col] of dots) {
+          ctx.fillStyle = col; ctx.beginPath(); ctx.arc(curPx, py, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+
+        if (pw >= 190 && ph >= 110) {
+          const pr = Math.min(34, Math.floor(ph * 0.24));
+          const pcx = pad.left + pw - pr - 10, pcy = pad.top + pr + 10;
+          ctx.fillStyle = "rgba(11,16,32,0.86)"; ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(pcx, pcy, pr + 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "rgba(148,163,184,0.22)";
+          ctx.beginPath(); ctx.moveTo(pcx - pr, pcy); ctx.lineTo(pcx + pr, pcy); ctx.moveTo(pcx, pcy - pr); ctx.lineTo(pcx, pcy + pr); ctx.stroke();
+          const normMax = Math.max(sim.I1M[fi], passiveOn ? sim.I2M[fi] : 0, 1e-4);
+          const r1 = (sim.I1M[fi] / normMax) * (pr - 3);
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(pcx, pcy); ctx.lineTo(pcx + r1, pcy); ctx.stroke();
+          if (passiveOn) {
+            const r2 = (sim.I2M[fi] / normMax) * (pr - 3), a2 = (dpArr[fi] * Math.PI) / 180;
+            ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(pcx, pcy); ctx.lineTo(pcx + r2 * Math.cos(a2), pcy - r2 * Math.sin(a2)); ctx.stroke();
+            ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(pcx, pcy, Math.min(r1, r2, pr * 0.45), 0, -a2, a2 > 0); ctx.stroke();
+            ctx.fillStyle = "#f9a8d4"; ctx.font = "600 8.5px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+            ctx.fillText(`Δφ ${dpArr[fi] >= 0 ? "+" : ""}${dpArr[fi].toFixed(0)}°`, pcx, pcy + pr + 3);
+          }
+        }
+        ctx.restore();
+        ctx.strokeStyle = "#27355c"; ctx.lineWidth = 1; ctx.strokeRect(pad.left, pad.top, pw, ph);
+        canvas._plotBox = { pad, pw, ph };
+      }
+
+      function drawMoxonPolar(canvas, sim, fi, passiveOn) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2, rad = Math.max(40, Math.min(w, h) * 0.415);
+        const gTop = 10, gSpan = 30, gMin = gTop - gSpan; // Fixed +10 dBi outer ring
+        const gToR = (g) => Math.max(0, (g - gMin) / gSpan) * rad;
+
+        ctx.fillStyle = "#0d1428"; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "9.5px -apple-system, Segoe UI, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+        for (let g = gTop; g >= gMin + 5; g -= 5) {
+          const r = gToR(g);
+          ctx.strokeStyle = g === 0 ? "rgba(148,163,184,0.38)" : "rgba(148,163,184,0.16)";
+          ctx.lineWidth = g === 0 ? 1.2 : 1; ctx.setLineDash(g === 0 ? [4, 3] : []);
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#8fa1c7"; ctx.fillText(`${g >= 0 ? "+" : ""}${g}`, cx + 3, cy - r + 10);
+        }
+        ctx.strokeStyle = "rgba(251,191,36,0.45)"; ctx.lineWidth = 1.2; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, gToR(2.15), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+        for (let deg = 0; deg < 360; deg += 30) {
+          const a = (deg * Math.PI) / 180;
+          ctx.strokeStyle = "rgba(148,163,184,0.14)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * rad, cy - Math.sin(a) * rad); ctx.stroke();
+          ctx.fillStyle = deg === 0 ? "#fde68a" : deg === 180 ? "#7dd3fc" : "#64748b";
+          ctx.font = deg === 0 || deg === 180 ? "700 10px -apple-system, Segoe UI, sans-serif" : "9.5px -apple-system, Segoe UI, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(deg === 0 ? "0° (+X)" : deg === 180 ? "180° (−X)" : `${deg}°`, cx + Math.cos(a) * (rad + 14), cy - Math.sin(a) * (rad + 12));
+        }
+
+        const base = fi * NUM_PHIS;
+        const nRing = Math.round(360 / PHI_STEP);
+        ctx.fillStyle = "rgba(56,189,248,0.22)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        for (let k = 0; k < nRing; k++) {
+          const deg = k * PHI_STEP, sym = deg <= 180 ? deg : 360 - deg;
+          const pi = Math.min(NUM_PHIS - 1, Math.max(0, Math.round(sym / PHI_STEP)));
+          const r = gToR(sim.PAT[base + pi]), a = (deg * Math.PI) / 180;
+          const px = cx + Math.cos(a) * r, py = cy - Math.sin(a) * r;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(passiveOn ? cx - 8 : cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+        if (passiveOn) { ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(cx + 8, cy, 3.2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+
+        if (mState.hoverPhiDeg !== null) {
+          const hDeg = ((Math.round(mState.hoverPhiDeg / PHI_STEP) * PHI_STEP) % 360 + 360) % 360;
+          const sym = hDeg <= 180 ? hDeg : 360 - hDeg;
+          const pi = Math.min(NUM_PHIS - 1, Math.max(0, Math.round(sym / PHI_STEP)));
+          const hg = sim.PAT[base + pi], hr = gToR(hg), ha = (hDeg * Math.PI) / 180;
+          const hx = cx + Math.cos(ha) * hr, hy = cy - Math.sin(ha) * hr;
+          ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ha) * rad, cy - Math.sin(ha) * rad); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI * 2); ctx.fill();
+          const degStr = Math.abs(hDeg - Math.round(hDeg)) < 1e-3 ? hDeg.toFixed(0) : hDeg.toFixed(1);
+          const txt = `φ=${degStr}° · ${hg.toFixed(1)} dBi`;
+          ctx.font = "600 10px -apple-system, Segoe UI, sans-serif";
+          const tw = ctx.measureText(txt).width + 12;
+          const bx = Math.max(4, Math.min(w - tw - 4, hx + 8)), by = Math.max(4, Math.min(h - 24, hy - 22));
+          ctx.fillStyle = "rgba(11,16,32,0.93)"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.roundRect(bx, by, tw, 19, 4); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e8eefc"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(txt, bx + 6, by + 9.5);
+        }
+        canvas._polarBox = { cx, cy, rad };
+      }
+
+      function drawMoxonSmith(canvas, sim, fi, resInfo, swrInfo) {
+        const { ctx, w, h } = prepCanvas(canvas);
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2, rad = Math.max(36, Math.min(w, h) * 0.435);
+        const zToGamma = (rn, xn) => { const d = (rn + 1) * (rn + 1) + xn * xn; return { u: (rn * rn + xn * xn - 1) / d, v: (2 * xn) / d }; };
+
+        ctx.fillStyle = "#0d1428"; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.clip();
+        ctx.lineWidth = 1;
+        for (const r of [0.2, 0.5, 1.0, 2.0, 5.0]) {
+          ctx.strokeStyle = r === 1.0 ? "rgba(56,189,248,0.34)" : "rgba(148,163,184,0.17)";
+          ctx.beginPath(); ctx.arc(cx + (r / (r + 1)) * rad, cy, (1 / (r + 1)) * rad, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(148,163,184,0.15)";
+        for (const x of [0.2, 0.5, 1.0, 2.0, -0.2, -0.5, -1.0, -2.0]) {
+          ctx.beginPath(); ctx.arc(cx + rad, cy - (1 / x) * rad, Math.abs(1 / x) * rad, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.beginPath(); ctx.moveTo(cx - rad, cy); ctx.lineTo(cx + rad, cy); ctx.stroke();
+        ctx.strokeStyle = "rgba(245,158,11,0.48)"; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, (1 / 3) * rad, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+
+        const nF = sim.freqs.length, locus = new Array(nF);
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.2; ctx.beginPath();
+        for (let k = 0; k < nF; k++) {
+          const g = zToGamma(sim.R[k] / Z0, sim.X[k] / Z0);
+          const px = cx + g.u * rad, py = cy - g.v * rad;
+          locus[k] = { px, py };
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3.4; ctx.beginPath();
+        let st = false;
+        for (let k = 0; k < nF; k++) {
+          if (sim.freqs[k] >= 144 && sim.freqs[k] <= 146) {
+            if (!st) { ctx.moveTo(locus[k].px, locus[k].py); st = true; } else ctx.lineTo(locus[k].px, locus[k].py);
+          }
+        }
+        ctx.stroke();
+
+        if (resInfo) {
+          const rg = zToGamma(resInfo.rRes / Z0, 0);
+          ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(cx + rg.u * rad, cy - rg.v * rad, 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+        if (!swrInfo.isEdge) {
+          const { px: mx, py: my } = locus[swrInfo.bestFi], sz = 5.4;
+          ctx.fillStyle = "#f472b6"; ctx.beginPath();
+          ctx.moveTo(mx, my - sz); ctx.lineTo(mx + sz, my); ctx.lineTo(mx, my + sz); ctx.lineTo(mx - sz, my);
+          ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#0b1020"; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+        const { px: dx, py: dy } = locus[fi], tSz = 5.6;
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath();
+        ctx.moveTo(dx, dy - tSz); ctx.lineTo(dx + tSz * 0.92, dy + tSz * 0.75); ctx.lineTo(dx - tSz * 0.92, dy + tSz * 0.75);
+        ctx.closePath(); ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = "#33477a"; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#8fa1c7"; ctx.font = "10px -apple-system, Segoe UI, sans-serif";
+        ctx.textAlign = "left"; ctx.fillText("+jX (Ind.)", 6, 13); ctx.fillText("−jX (Cap.)", 6, h - 6);
+        ctx.textAlign = "right"; ctx.fillStyle = "#f59e0b"; ctx.fillText("SWR 2:1", w - 6, 13); ctx.fillStyle = "#34d399"; ctx.fillText("2m Band", w - 6, h - 6);
+        canvas._smithLocus = locus;
+      }
+
+      function syncControlDisplays() {
+        const geom = solveGeomLocal(mState.l1, mState.l2, mState.d, mState.g);
+        const lamMm = 299792.458 / mState.fMhz;
+        const pOn = mState.passiveEnabled;
+
+        document.getElementById("mL1Slider").value = mState.l1; document.getElementById("mL1Input").value = mState.l1;
+        document.getElementById("mL2Slider").value = mState.l2; document.getElementById("mL2Input").value = mState.l2;
+        document.getElementById("mDSlider").value = mState.d;   document.getElementById("mDInput").value = mState.d;
+        document.getElementById("mGSlider").value = mState.g;   document.getElementById("mGInput").value = mState.g;
+        document.getElementById("mFreqSlider").value = mState.fMhz; document.getElementById("mFreqInput").value = mState.fMhz;
+
+        document.getElementById("mL2Panel").classList.toggle("panel-disabled", !pOn);
+        const bp = document.getElementById("mBtnTogglePassive");
+        bp.classList.toggle("active", pOn); bp.textContent = pOn ? "Passive: ON" : "Passive: OFF";
+
+        document.getElementById("mL1Display").textContent = `${mState.l1} mm`;
+        document.getElementById("mL2Display").textContent = pOn ? `${mState.l2} mm` : "Removed";
+        document.getElementById("mDDisplay").textContent = `${mState.d} mm`;
+        document.getElementById("mDLamDisplay").textContent = `${(mState.d / lamMm).toFixed(3)} λ`;
+        document.getElementById("mGDisplay").textContent = `${mState.g} mm`;
+        document.getElementById("mFreqDisplay").textContent = `${mState.fMhz.toFixed(1)} MHz`;
+
+        document.getElementById("mSpanADisplay").textContent = geom.valid ? `${geom.aMm.toFixed(0)} mm` : "Invalid";
+        document.getElementById("mB1Display").textContent = geom.valid ? `${geom.b1Mm.toFixed(0)} mm` : "—";
+        document.getElementById("mB2Display").textContent = geom.valid && pOn ? `${geom.b2Mm.toFixed(0)} mm` : "—";
+        foldPill.textContent = geom.valid
+          ? `A=${geom.aMm.toFixed(0)}, B₁=${geom.b1Mm.toFixed(0)}, B₂=${geom.b2Mm.toFixed(0)} mm`
+          : `Infeasible (need D ${geom.minD}..${geom.maxD} mm)`;
+
+        const roleEl = document.getElementById("mRoleBadge");
+        if (!pOn) { roleEl.textContent = "Removed"; roleEl.className = "role-badge role-off"; }
+        else if (mState.l2 > mState.l1) { roleEl.textContent = "Reflector"; roleEl.className = "role-badge role-ref"; }
+        else if (mState.l2 < mState.l1) { roleEl.textContent = "Director"; roleEl.className = "role-badge role-dir"; }
+        else { roleEl.textContent = "Equal"; roleEl.className = "role-badge role-eq"; }
+      }
+
+      function renderMoxonAll() {
+        syncControlDisplays();
+        const sim = currentSim;
+        if (!sim) return;
+        const pOn = mState.passiveEnabled;
+        const fi = Math.max(0, Math.min(sim.freqs.length - 1, Math.round(mState.fMhz - sim.freqs[0])));
+        const f = sim.freqs[fi];
+        const r = sim.R[fi], x = sim.X[fi], zMag = Math.hypot(r, x), swr = sim.SWR[fi];
+        const i1Mag = sim.I1M[fi], i1Ph = sim.I1P[fi], i2Mag = sim.I2M[fi], i2Ph = sim.I2P[fi];
+        const dPhi = wrapDeg180(i2Ph - i1Ph), iRatio = i1Mag > 1e-4 ? i2Mag / i1Mag : 0;
+
+        const resInfo = getResInfo(sim);
+        const swrInfo = getMinSwrInfo(sim);
+        const patInfo = getPatMetrics(sim, fi);
+        const sign = x >= 0 ? "+" : "−";
+
+        document.getElementById("mHeaderFresDisplay").textContent = resInfo ? `${resInfo.fRes.toFixed(2)} MHz` : "Outside";
+        document.getElementById("mGeomFresLabel").textContent = resInfo ? `${resInfo.fRes.toFixed(2)} MHz / ${resInfo.rRes.toFixed(1)} Ω` : "Outside";
+        document.getElementById("mGeomCurrLabel").textContent = pOn ? `${iRatio.toFixed(2)}× · ${dPhi >= 0 ? "+" : ""}${dPhi.toFixed(1)}°` : "No Passive";
+        document.getElementById("mGeomGainLabel").textContent = pOn ? `${patInfo.maxG.toFixed(2)} dBi / ${patInfo.fbDb.toFixed(1)} dB` : `${patInfo.maxG.toFixed(2)} dBi`;
+
+        document.getElementById("mImpSub").textContent = `A=${sim.geom.aMm.toFixed(0)}, B₁=${sim.geom.b1Mm.toFixed(0)}, B₂=${sim.geom.b2Mm.toFixed(0)}, G=${mState.g} mm`;
+        document.getElementById("mImpReadoutMain").innerHTML =
+          `Z(${f.toFixed(0)} MHz) = <span style="color:var(--r-color)">${r.toFixed(1)} ${sign} j${Math.abs(x).toFixed(1)} Ω</span> ` +
+          `<span style="color:var(--text-muted);font-weight:500;">(R=${r.toFixed(1)} Ω, |Z|=${zMag.toFixed(1)} Ω)</span>`;
+        document.getElementById("mImpReadoutRes").innerHTML = resInfo
+          ? `<span style="color:var(--res-color);font-weight:600;">● f_res: ${resInfo.fRes.toFixed(2)} MHz</span> (R_res = ${resInfo.rRes.toFixed(1)} Ω)`
+          : `● f_res (X=0): Outside 132–162 MHz`;
+
+        const swrColor = swr <= 1.5 ? "var(--ok)" : swr <= 2.2 ? "var(--warn)" : "var(--danger)";
+        document.getElementById("mSwrReadoutMain").innerHTML = `VSWR(${f.toFixed(0)} MHz) = <span style="color:${swrColor}">${swr >= 99 ? ">99" : swr.toFixed(2)} : 1</span>`;
+        document.getElementById("mSwrReadoutMin").innerHTML = `<span style="color:var(--min-color);font-weight:600;">◆ Min: ${swrInfo.exactS >= 99 ? ">99" : swrInfo.exactS.toFixed(2)}:1 @ ${swrInfo.exactF.toFixed(2)} MHz</span>`;
+
+        const gDen = (r + Z0) * (r + Z0) + x * x;
+        const gRe = ((r - Z0) * (r + Z0) + x * x) / gDen, gIm = (2 * x * Z0) / gDen;
+        const gMag = Math.hypot(gRe, gIm), gAng = (Math.atan2(gIm, gRe) * 180) / Math.PI;
+        document.getElementById("mSmithReadoutMain").innerHTML = `z = <span style="color:var(--accent)">${(r / Z0).toFixed(2)} ${sign} j${Math.abs(x / Z0).toFixed(2)}</span>`;
+        document.getElementById("mSmithReadoutGamma").innerHTML = `|Γ| = <strong>${gMag.toFixed(3)}</strong> ∠ ${gAng >= 0 ? "+" : ""}${gAng.toFixed(1)}°`;
+
+        document.getElementById("mCurrReadoutMain").innerHTML = pOn
+          ? `<span style="color:#7dd3fc">|I₁|=${i1Mag.toFixed(2)} mA</span> · <span style="color:#fde68a">|I₂|=${i2Mag.toFixed(2)} mA</span> <span style="color:var(--text-muted);font-weight:500;">(${iRatio.toFixed(2)}×)</span>`
+          : `<span style="color:#7dd3fc">|I₁|=${i1Mag.toFixed(2)} mA</span> · <span style="color:var(--text-muted)">|I₂| = 0</span>`;
+        document.getElementById("mCurrReadoutPhase").innerHTML = pOn
+          ? `<span style="color:#f9a8d4;font-weight:600;">Δφ = ${dPhi >= 0 ? "+" : ""}${dPhi.toFixed(1)}°</span> (∠I₁ ${i1Ph >= 0 ? "+" : ""}${i1Ph.toFixed(0)}°, ∠I₂ ${i2Ph >= 0 ? "+" : ""}${i2Ph.toFixed(0)}°)`
+          : `∠I₁ = ${i1Ph >= 0 ? "+" : ""}${i1Ph.toFixed(1)}° · Δφ = —`;
+
+        document.getElementById("mPatSub").textContent = `f = ${f.toFixed(1)} MHz · Beam ${patInfo.mainDir}`;
+        document.getElementById("mPatReadoutMain").innerHTML = `Max Gain = <span style="color:var(--ok)">${patInfo.maxG.toFixed(2)} dBi</span> (${patInfo.mainDir})`;
+        const bwTxt = patInfo.bw3 !== null ? ` · BW₃dB ${patInfo.bw3.toFixed(0)}°` : "";
+        document.getElementById("mPatReadoutFb").innerHTML = `F/B = <strong>${patInfo.fbDb.toFixed(1)} dB</strong> (+X: ${patInfo.gPlusX.toFixed(1)}, −X: ${patInfo.gMinusX.toFixed(1)})${bwTxt}`;
+
+        const necFile = `moxon_L1_${mState.l1}_L2_${mState.l2}_D_${mState.d}_G_${mState.g}.nec`;
+        document.getElementById("mNecFileSub").textContent = necFile;
+        const necBox = document.getElementById("mNecTextarea");
+        necBox.value = sim.deck; necBox.dataset.filename = necFile;
+
+        if (mState.visible.mPanelGeom) drawMoxonGeomSvg(document.getElementById("mGeomSvg"), sim.geom, sim, pOn, patInfo);
+        if (mState.visible.mPanelImp) {
+          let impMin = -60, impMax = 100;
+          const zSl = new Float32Array(sim.freqs.length);
+          for (let k = 0; k < sim.freqs.length; k++) {
+            zSl[k] = Math.hypot(sim.R[k], sim.X[k]);
+            impMin = Math.min(impMin, sim.X[k]);
+            impMax = Math.max(impMax, sim.R[k], sim.X[k], mState.showZMag ? zSl[k] : -Infinity);
+          }
+          const padY = Math.max(15, (impMax - impMin) * 0.08);
+          const ser = [
+            { name: "R", data: sim.R, color: "#38bdf8", fmt: (v) => v.toFixed(1) + " Ω" },
+            { name: "X", data: sim.X, color: "#fbbf24", fmt: (v) => (v >= 0 ? "+" : "") + v.toFixed(1) + " Ω" },
+          ];
+          if (mState.showZMag) ser.push({ name: "|Z|", data: zSl, color: "#a78bfa", dash: [5, 3], fmt: (v) => v.toFixed(1) + " Ω" });
+          drawMoxonXY(document.getElementById("mCanvasImp"), sim, fi, {
+            yMin: Math.max(-800, Math.floor((impMin - padY) / 10) * 10),
+            yMax: Math.min(1000, Math.ceil((impMax + padY) / 10) * 10),
+            hLines: [{ y: 50, color: "rgba(56,189,248,0.28)", label: "50 Ω" }],
+            series: ser,
+            marker: resInfo ? { x: resInfo.fRes, y: 0, color: "#fde047" } : null,
+          });
+        }
+        if (mState.visible.mPanelSwr) {
+          drawMoxonXY(document.getElementById("mCanvasSwr"), sim, fi, {
+            yMin: 1.0, yMax: mState.swrMaxY,
+            hLines: [{ y: 1.5, color: "rgba(52,211,153,0.35)", label: "1.5:1" }, { y: 2.0, color: "rgba(245,158,11,0.55)", label: "2.0:1" }],
+            series: [{ name: "VSWR", data: sim.SWR, color: "#34d399", fmt: (v) => (v >= 99 ? ">99:1" : v.toFixed(2) + ":1") }],
+            marker: !swrInfo.isEdge ? { x: swrInfo.exactF, y: Math.min(mState.swrMaxY, swrInfo.exactS), color: "#f472b6" } : null,
+          });
+        }
+        if (mState.visible.mPanelCurr) drawMoxonCurrents(document.getElementById("mCanvasCurr"), sim, fi, pOn);
+        if (mState.visible.mPanelPat) drawMoxonPolar(document.getElementById("mCanvasPat"), sim, fi, pOn);
+        if (mState.visible.mPanelSmith) drawMoxonSmith(document.getElementById("mCanvasSmith"), sim, fi, resInfo, swrInfo);
+      }
+
+      // Panel Visibility & Auto-Layout
+      const mRightIds = ["mPanelImp", "mPanelPat", "mPanelCurr", "mPanelSwr", "mPanelSmith", "mPanelNec"];
+      const mPlotsStage = document.getElementById("mPlotsStage");
+      const mEmptyStage = document.getElementById("mEmptyStage");
+      const mGeomCard = document.getElementById("mPanelGeom");
+      const mLayoutClasses = ["layout-single", "layout-two-cols", "layout-bento-bottom", "layout-three-cols", "layout-mox-4", "layout-mox-5", "layout-mox-6", "layout-stack", "hidden-panel"];
+
+      function applyMoxonVisibility() {
+        const visGeom = mState.visible.mPanelGeom;
+        mGeomCard.classList.toggle("hidden-panel", !visGeom);
+        const active = [];
+        for (const pid of mRightIds) {
+          const el = document.getElementById(pid);
+          const v = !!mState.visible[pid];
+          el.classList.toggle("hidden-panel", !v);
+          el.classList.remove("span-tall", "span-wide"); el.style.gridColumn = ""; el.style.gridRow = "";
+          if (v) active.push(pid);
+        }
+        document.querySelectorAll(".toggle-pill[data-mpanel]").forEach((b) => b.classList.toggle("active", !!mState.visible[b.dataset.mpanel]));
+        mPlotsStage.classList.remove(...mLayoutClasses);
+        mGeomCard.classList.toggle("solo-dipole", visGeom && active.length === 0);
+        if (active.length === 0) {
+          mPlotsStage.classList.add("hidden-panel");
+          mEmptyStage.style.display = visGeom ? "none" : "flex";
+        } else {
+          mEmptyStage.style.display = "none";
+          const n = active.length, mode = mState.layoutMode;
+          if (n === 1) mPlotsStage.classList.add("layout-single");
+          else if (mode === "stack") mPlotsStage.classList.add("layout-stack");
+          else if (mode === "columns") mPlotsStage.classList.add(n === 2 ? "layout-two-cols" : n === 3 ? "layout-three-cols" : n === 4 ? "layout-mox-4" : n >= 6 ? "layout-mox-6" : "layout-mox-5");
+          else if (n === 2) mPlotsStage.classList.add("layout-two-cols");
+          else if (n === 3) { mPlotsStage.classList.add("layout-bento-bottom"); document.getElementById(active[2]).classList.add("span-wide"); }
+          else if (n === 4) {
+            mPlotsStage.classList.add("layout-mox-4");
+            const slots = [[1, 1], [2, 1], [1, 2], [2, 2]];
+            active.forEach((id, k) => { const el = document.getElementById(id); el.style.gridColumn = String(slots[k][0]); el.style.gridRow = String(slots[k][1]); });
+          } else if (n === 5) {
+            mPlotsStage.classList.add("layout-mox-5");
+            const def5 = ["mPanelImp", "mPanelSwr", "mPanelCurr", "mPanelSmith", "mPanelPat"];
+            if (!def5.every((id) => mState.visible[id])) {
+              const slots = [[1, 1], [1, 2], [2, 1], [2, 2], [3, "1 / span 2"]];
+              active.forEach((id, k) => { const el = document.getElementById(id); el.style.gridColumn = String(slots[k][0]); el.style.gridRow = String(slots[k][1]); });
+            }
+          } else mPlotsStage.classList.add("layout-mox-6");
+        }
+        requestAnimationFrame(renderMoxonAll);
+      }
+
+      // Wire Controls
+      const clampStep = (v, lo, hi, st) => Math.max(lo, Math.min(hi, Math.round(v / st) * st));
+      const setL1 = (v) => { mState.l1 = clampStep(v, 750, 1500, 5);  requestMoxonSolve(); };
+      const setL2 = (v) => { mState.l2 = clampStep(v, 750, 1500, 5);  requestMoxonSolve(); };
+      const setD  = (v) => { mState.d  = clampStep(v, 100, 1050, 5);  requestMoxonSolve(); };
+      const setG  = (v) => { mState.g  = clampStep(v, 2, 100, 2);     requestMoxonSolve(); };
+      const setF  = (v) => { mState.fMhz = clampStep(v, 132, 162, 1); renderMoxonAll(); };
+
+      document.getElementById("mL1Slider").addEventListener("input", (e) => setL1(parseFloat(e.target.value)));
+      document.getElementById("mL1Input").addEventListener("change", (e) => setL1(parseFloat(e.target.value) || 960));
+      document.getElementById("mL1Dec").addEventListener("click", () => setL1(mState.l1 - 5));
+      document.getElementById("mL1Inc").addEventListener("click", () => setL1(mState.l1 + 5));
+      document.getElementById("mL1Dec50").addEventListener("click", () => setL1(mState.l1 - 50));
+      document.getElementById("mL1Inc50").addEventListener("click", () => setL1(mState.l1 + 50));
+
+      document.getElementById("mL2Slider").addEventListener("input", (e) => setL2(parseFloat(e.target.value)));
+      document.getElementById("mL2Input").addEventListener("change", (e) => setL2(parseFloat(e.target.value) || 1040));
+      document.getElementById("mL2Dec").addEventListener("click", () => setL2(mState.l2 - 5));
+      document.getElementById("mL2Inc").addEventListener("click", () => setL2(mState.l2 + 5));
+      document.getElementById("mL2Dec50").addEventListener("click", () => setL2(mState.l2 - 50));
+      document.getElementById("mL2Inc50").addEventListener("click", () => setL2(mState.l2 + 50));
+
+      document.getElementById("mDSlider").addEventListener("input", (e) => setD(parseFloat(e.target.value)));
+      document.getElementById("mDInput").addEventListener("change", (e) => setD(parseFloat(e.target.value) || 270));
+      document.getElementById("mDDec").addEventListener("click", () => setD(mState.d - 5));
+      document.getElementById("mDInc").addEventListener("click", () => setD(mState.d + 5));
+      document.getElementById("mDDec50").addEventListener("click", () => setD(mState.d - 50));
+      document.getElementById("mDInc50").addEventListener("click", () => setD(mState.d + 50));
+
+      document.getElementById("mGSlider").addEventListener("input", (e) => setG(parseFloat(e.target.value)));
+      document.getElementById("mGInput").addEventListener("change", (e) => setG(parseFloat(e.target.value) || 20));
+      document.getElementById("mGDec").addEventListener("click", () => setG(mState.g - 2));
+      document.getElementById("mGInc").addEventListener("click", () => setG(mState.g + 2));
+      document.getElementById("mGDec4").addEventListener("click", () => setG(mState.g - 10));
+      document.getElementById("mGInc4").addEventListener("click", () => setG(mState.g + 10));
+
+      document.getElementById("mFreqSlider").addEventListener("input", (e) => setF(parseFloat(e.target.value)));
+      document.getElementById("mFreqInput").addEventListener("change", (e) => setF(parseFloat(e.target.value) || 145));
+      document.getElementById("mFreqDec").addEventListener("click", () => setF(mState.fMhz - 1));
+      document.getElementById("mFreqInc").addEventListener("click", () => setF(mState.fMhz + 1));
+      document.getElementById("mFreqDec5").addEventListener("click", () => setF(mState.fMhz - 5));
+      document.getElementById("mFreqInc5").addEventListener("click", () => setF(mState.fMhz + 5));
+
+      document.querySelectorAll("[data-ml1]").forEach((b) => b.addEventListener("click", () => setL1(parseFloat(b.dataset.ml1))));
+      document.querySelectorAll("[data-ml2]").forEach((b) => b.addEventListener("click", () => setL2(parseFloat(b.dataset.ml2))));
+      document.querySelectorAll("[data-md]").forEach((b)  => b.addEventListener("click", () => setD(parseFloat(b.dataset.md))));
+      document.querySelectorAll("[data-mg]").forEach((b)  => b.addEventListener("click", () => setG(parseFloat(b.dataset.mg))));
+      document.querySelectorAll("[data-mfreq]").forEach((b) => b.addEventListener("click", () => setF(parseFloat(b.dataset.mfreq))));
+
+      document.getElementById("mBtnTogglePassive").addEventListener("click", () => {
+        mState.passiveEnabled = !mState.passiveEnabled;
+        requestMoxonSolve();
+      });
+
+      btnSnapD.addEventListener("click", () => {
+        if (!lastInvalidGeom) return;
+        const targetD = mState.d < lastInvalidGeom.minD
+          ? Math.ceil(lastInvalidGeom.minD / 5) * 5
+          : Math.floor(lastInvalidGeom.maxD / 5) * 5;
+        setD(targetD);
+      });
+
+      document.getElementById("mBtnJumpRes").addEventListener("click", () => {
+        const ri = getResInfo(currentSim);
+        if (ri) setF(ri.fRes);
+      });
+      const btnFollow = document.getElementById("mBtnFollowRes");
+      btnFollow.addEventListener("click", () => {
+        mState.followRes = !mState.followRes;
+        btnFollow.classList.toggle("active", mState.followRes);
+        if (mState.followRes && currentSim) {
+          const ri = getResInfo(currentSim);
+          if (ri) setF(ri.fRes);
+        }
+      });
+      const btnZ = document.getElementById("mBtnToggleZMag");
+      btnZ.addEventListener("click", () => {
+        mState.showZMag = !mState.showZMag;
+        btnZ.classList.toggle("active", mState.showZMag);
+        document.getElementById("mLegZMag").style.display = mState.showZMag ? "inline-flex" : "none";
+        renderMoxonAll();
+      });
+      const mSwrScales = [3.0, 5.0, 10.0, 25.0];
+      let mSwrIdx = 1;
+      const btnSwr = document.getElementById("mBtnSwrZoom");
+      btnSwr.addEventListener("click", () => {
+        mSwrIdx = (mSwrIdx + 1) % mSwrScales.length;
+        mState.swrMaxY = mSwrScales[mSwrIdx];
+        btnSwr.textContent = `SWR ${mState.swrMaxY}:1`;
+        renderMoxonAll();
+      });
+
+      document.querySelectorAll(".toggle-pill[data-mpanel]").forEach((b) => b.addEventListener("click", () => {
+        mState.visible[b.dataset.mpanel] = !mState.visible[b.dataset.mpanel]; applyMoxonVisibility();
+      }));
+      document.querySelectorAll(".hide-btn[data-mhide]").forEach((b) => b.addEventListener("click", () => {
+        mState.visible[b.dataset.mhide] = false; applyMoxonVisibility();
+      }));
+      document.getElementById("mLayoutModeSelect").addEventListener("change", (e) => { mState.layoutMode = e.target.value; applyMoxonVisibility(); });
+      document.getElementById("mBtnRestoreDefault").addEventListener("click", () => {
+        mState.visible = { mPanelGeom: true, mPanelImp: true, mPanelCurr: true, mPanelPat: true, mPanelSwr: true, mPanelSmith: true, mPanelNec: false };
+        applyMoxonVisibility();
+      });
+
+      const btnCopy = document.getElementById("mBtnCopyNec");
+      let cTimer = null;
+      btnCopy.addEventListener("click", async () => {
+        const box = document.getElementById("mNecTextarea");
+        let ok = false;
+        if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(box.value); ok = true; } catch (_) {} }
+        if (!ok) { box.focus(); box.select(); try { ok = document.execCommand("copy"); } catch (_) {} }
+        if (ok) {
+          btnCopy.textContent = "✓ Copied!"; btnCopy.classList.add("copy-ok");
+          clearTimeout(cTimer); cTimer = setTimeout(() => { btnCopy.textContent = "Copy NEC"; btnCopy.classList.remove("copy-ok"); }, 1600);
+        }
+      });
+      document.getElementById("mBtnDownloadNec").addEventListener("click", () => {
+        const box = document.getElementById("mNecTextarea");
+        const blob = new Blob([box.value.replace(/\r?\n/g, "\r\n") + "\r\n"], { type: "text/plain;charset=ascii" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = box.dataset.filename || "moxon145.nec";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+
+      function bindFreqCanvas(id) {
+        const c = document.getElementById(id);
+        function getFi(ev) {
+          if (!currentSim || !c._plotBox) return null;
+          const rect = c.getBoundingClientRect(), box = c._plotBox, mx = ev.clientX - rect.left;
+          if (mx < box.pad.left || mx > box.pad.left + box.pw) return null;
+          const ratio = (mx - box.pad.left) / box.pw;
+          return Math.max(0, Math.min(currentSim.freqs.length - 1, Math.round(ratio * (currentSim.freqs.length - 1))));
+        }
+        c.addEventListener("mousemove", (ev) => { mState.hoverFi = getFi(ev); renderMoxonAll(); });
+        c.addEventListener("mouseleave", () => { mState.hoverFi = null; renderMoxonAll(); });
+        c.addEventListener("click", (ev) => { const hi = getFi(ev); if (hi !== null && currentSim) setF(currentSim.freqs[hi]); });
+      }
+      bindFreqCanvas("mCanvasImp");
+      bindFreqCanvas("mCanvasSwr");
+      bindFreqCanvas("mCanvasCurr");
+
+      (function bindPolar() {
+        const c = document.getElementById("mCanvasPat");
+        c.addEventListener("mousemove", (ev) => {
+          const box = c._polarBox; if (!box) return;
+          const rect = c.getBoundingClientRect();
+          const dx = (ev.clientX - rect.left) - box.cx, dy = box.cy - (ev.clientY - rect.top);
+          mState.hoverPhiDeg = Math.hypot(dx, dy) > box.rad + 14 ? null : ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360;
+          renderMoxonAll();
+        });
+        c.addEventListener("mouseleave", () => { mState.hoverPhiDeg = null; renderMoxonAll(); });
+      })();
+
+      (function bindSmith() {
+        const c = document.getElementById("mCanvasSmith");
+        function getNearest(ev) {
+          const pts = c._smithLocus; if (!pts) return null;
+          const rect = c.getBoundingClientRect(), mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+          let best = null, bestD = 28;
+          for (let k = 0; k < pts.length; k++) { const d = Math.hypot(pts[k].px - mx, pts[k].py - my); if (d < bestD) { bestD = d; best = k; } }
+          return best;
+        }
+        c.addEventListener("mousemove", (ev) => { mState.hoverFi = getNearest(ev); renderMoxonAll(); });
+        c.addEventListener("mouseleave", () => { mState.hoverFi = null; renderMoxonAll(); });
+        c.addEventListener("click", (ev) => { const hi = getNearest(ev); if (hi !== null && currentSim) setF(currentSim.freqs[hi]); });
+      })();
+
+      // Kick off first solve when Moxon tab is opened
+      let initialized = false;
+      function ensureMoxonStarted() {
+        if (!initialized) {
+          initialized = true;
+          applyMoxonVisibility();
+          requestMoxonSolve();
+        } else {
+          requestAnimationFrame(renderMoxonAll);
+        }
+      }
+      document.getElementById("tabBtnMoxon").addEventListener("click", ensureMoxonStarted);
+      window.addEventListener("resize", () => { if (initialized) requestAnimationFrame(renderMoxonAll); });
+
+      if (window.location.hash === "#moxon" && window.__switchAntennaTab) {
+        window.__switchAntennaTab("tabViewMoxon");
+        ensureMoxonStarted();
       }
     })();
   </script>

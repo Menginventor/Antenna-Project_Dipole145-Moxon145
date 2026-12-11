@@ -52,6 +52,12 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 - **Frequency Sweep ($f$):** $132.0\text{ MHz}$ to $162.0\text{ MHz}$ ($1.0\text{ MHz}$ step $\rightarrow 31$ frequencies; $115,520$ 2-element geometries / $3,581,120$ 4nec2 points $+ 76$ solo baselines)
 - **Outputs Visualized:** Live 2-element geometry with beam direction, Input Impedance & Resistance ($R, X, |Z|$) with resonant frequency ($f_{\text{res}}$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart (with solo dipole reference), **Element Current Magnitudes ($|I_1|, |I_2|$) & Phase Shift ($\Delta\phi = \angle I_2 - \angle I_1$)** with phasor inset, **H-Plane Polar Radiation Pattern** ($\theta = 90^\circ$, $7.5^\circ$ angular resolution, fixed $+10\text{ dBi}$ scale, Max Gain, F/B ratio, and $-3\text{ dB}$ beamwidth), and `.nec` export
 
+### 4. Moxon Rectangle (Live Client-Side NEC-2 WebAssembly Solver)
+- **Solver:** `nec2-wasm` (`wasm/nec2_bg.wasm`) running inside a dedicated Web Worker (`wasm/moxon_worker.js`) — ~60 ms per 31-frequency × 25-angle solve with in-memory LRU caching
+- **Parameters:** Driven Length $L_1$ ($750\text{--}1500\text{ mm}$, $5\text{ mm}$ step), Passive Length $L_2$ ($750\text{--}1500\text{ mm}$, $5\text{ mm}$ step, with **Passive ON/OFF** toggle), Element Spacing $D$ ($100\text{--}1050\text{ mm}$, $5\text{ mm}$ step), and **Tip Distance / Gap $G$ ($2\text{--}100\text{ mm}$, $2\text{ mm}$ step)**
+- **Auto-Folded Geometry:** Automatically solves the exact fold point $A = (L_1 + L_2)/2 - (D - G)$, $B_1 = (L_1 - A)/2$, $B_2 = (L_2 - A)/2$ so opposing tips match the specified tip gap $G$
+- **Outputs Visualized:** Live folded Moxon SVG with highlighted Tip Gap $G$, Impedance & Resistance ($f_{\text{res}}, R_{\text{res}}$), $50\ \Omega$ VSWR, Smith Chart, Element Currents & Phase Shift (with phasor inset), Fixed $+10\text{ dBi}$ H-Plane Polar Radiation Pattern ($7.5^\circ$ resolution), and `.nec` export
+
 ## Project Structure
 
 ```text
@@ -73,6 +79,10 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 │   ├── two_elem_dipole145_freespace_lut.json # 2-Element Dipole manifest + 76 solo baselines
 │   ├── two_elem_dipole145_freespace_lut.js  # Manifest JS global wrapper
 │   └── two_elem_chunks/                     # 76 on-demand per-L1 JSON chunks (L1_0750.json .. L1_1500.json)
+├── wasm/
+│   ├── nec2.js                              # NEC-2 WebAssembly JS glue (nec2-wasm, MIT)
+│   ├── nec2_bg.wasm                         # Compiled NEC-2 WebAssembly engine (470 KB)
+│   └── moxon_worker.js                      # Web Worker running live Moxon NEC-2 simulations
 └── README.md
 ```
 
