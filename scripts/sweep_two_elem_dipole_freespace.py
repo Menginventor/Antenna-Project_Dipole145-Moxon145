@@ -1,30 +1,28 @@
 """
 Automated 4nec2 (NEC-2 double precision) 3D parameter sweep for the
 E26BYK 3/8" (9.525 mm OD) Aluminum Tube 2-Element Parasitic Dipole
-(1 Driven Dipole + 1 Passive Element) in Free Space.
+(1 Driven Dipole + 1 Passive Element) in Free Space — Chunked per L1.
 
 Geometry (vertical polarization along Z, element spacing along +X):
-  - Driven element L1  : 860 mm to 1060 mm (step 20 mm -> 11 lengths), GW 1 at X = 0 (21 segs, feed seg 11)
-  - Passive element L2 : 820 mm to 1100 mm (step 20 mm -> 15 lengths), GW 2 at X = +D (21 segs, passive)
-  - Element spacing D  : 100 mm to 600 mm (step 25 mm -> 21 spacings)
-  - Frequency sweep f  : 130.0 MHz to 164.0 MHz (step 1.0 MHz -> 35 frequencies)
-  - H-plane pattern    : theta = 90 deg, phi = 0..180 deg (step 10 deg -> 19 angles; symmetric 0..360 deg)
-  - Total 3D grid      : 11 x 15 x 21 = 3,465 geometries (121,275 NEC-2 frequency points)
+  - Driven element L1  : 750 mm to 1500 mm (step 10 mm -> 76 lengths), GW 1 at X = 0 (21 segs, feed seg 11)
+  - Passive element L2 : 750 mm to 1500 mm (step 10 mm -> 76 lengths), GW 2 at X = +D (21 segs, passive)
+  - Element spacing D  : 100 mm to 1050 mm (step 50 mm -> 20 spacings, up to ~0.508 lambda @ 145 MHz)
+  - Solo baseline      : 76 single-element (no passive) simulations across L1 = 750..1500 mm
+  - Frequency sweep f  : 132.0 MHz to 162.0 MHz (step 1.0 MHz -> 31 frequencies)
+  - H-plane pattern    : theta = 90 deg, phi = 0..180 deg (step 7.5 deg -> 25 angles; symmetric 0..360 deg)
+  - Total 3D grid      : 76 x 76 x 20 = 115,520 geometries + 76 solo baselines
 
-For every (L1, L2, D) geometry, executes its exact standalone NEC-2 deck through
-`nec2dxs1K5.exe` and extracts:
-  - Feedpoint impedance R(f), X(f), resonant frequency f_res (X=0), R_res, min VSWR
-  - Center-segment currents for both elements: |I1(f)|, angle(I1(f)), |I2(f)|, angle(I2(f))
-  - H-plane radiation pattern Gain(f, phi) in dBi for phi = 0, 10, ..., 180 deg
-  - Exact `nec_code` deck stored in the JSON lookup table
+Outputs (chunked for fast on-demand browser loading):
+  - data/two_elem_dipole145_freespace_lut.json : Lightweight manifest + all 76 solo baselines
+  - data/two_elem_dipole145_freespace_lut.js   : Offline JS wrapper for manifest
+  - data/two_elem_chunks/L1_XXXX.json          : 76 per-L1 chunks (1,520 geometries each, ~5 MB/chunk)
 
-Outputs:
-  - data/two_elem_dipole145_freespace_lut.json : Canonical 3D JSON LUT
-  - data/two_elem_dipole145_freespace_lut.js   : Offline file:// JS wrapper
+Resumable: Existing chunk files are skipped unless `--force` is passed.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import os
@@ -48,25 +46,25 @@ PASSIVE_CENTER_SEG = NUM_SEGMENTS + FEED_SEGMENT  # Global segment 32 (center of
 Z0_OHM = 50.0
 
 # 3D Sweep ranges
-L1_MIN_MM = 860
-L1_MAX_MM = 1060
-L1_STEP_MM = 20                            # 11 lengths
+L1_MIN_MM = 750
+L1_MAX_MM = 1500
+L1_STEP_MM = 10                            # 76 lengths
 
-L2_MIN_MM = 820
-L2_MAX_MM = 1100
-L2_STEP_MM = 20                            # 15 lengths
+L2_MIN_MM = 750
+L2_MAX_MM = 1500
+L2_STEP_MM = 10                            # 76 lengths
 
 D_MIN_MM = 100
-D_MAX_MM = 600
-D_STEP_MM = 25                             # 21 spacings
+D_MAX_MM = 1050
+D_STEP_MM = 50                             # 20 spacings (up to ~0.508 lambda @ 145 MHz)
 
-F_START_MHZ = 130.0
-F_END_MHZ = 164.0
+F_START_MHZ = 132.0
+F_END_MHZ = 162.0
 F_STEP_MHZ = 1.0
-NUM_FREQS = int(round((F_END_MHZ - F_START_MHZ) / F_STEP_MHZ)) + 1  # 35
+NUM_FREQS = int(round((F_END_MHZ - F_START_MHZ) / F_STEP_MHZ)) + 1  # 31
 
-PHI_STEP_DEG = 10
-NUM_PHIS = 180 // PHI_STEP_DEG + 1         # 19 angles (0..180 deg)
+PHI_STEP_DEG = 7.5
+NUM_PHIS = int(round(180.0 / PHI_STEP_DEG)) + 1  # 25 angles (0..180 deg)
 
 FLOAT_SCI_RE = re.compile(r"[+-]?\d\.\d+E[+-]\d+")
 FREQ_RE = re.compile(r"FREQUENCY=\s*([+-]?\d\.\d+E[+-]\d+)\s*MHZ")
@@ -84,18 +82,29 @@ def compute_swr(r: float, x: float, z0: float = Z0_OHM) -> float:
     return (1.0 + gamma) / (1.0 - gamma)
 
 
-def build_nec_deck(l1_mm: int, l2_mm: int, d_mm: int) -> str:
-    """Build the exact 4nec2-runnable NEC-2 deck executed by the solver and stored in JSON."""
+def build_nec_deck(l1_mm: int, l2_mm: int | None, d_mm: int | None) -> str:
+    """Build the exact 4nec2-runnable NEC-2 deck (2-element or solo driven element when l2_mm is None)."""
     half_l1 = (l1_mm / 2.0) * 1e-3
-    half_l2 = (l2_mm / 2.0) * 1e-3
-    d_m = d_mm * 1e-3
-    lines = [
-        "CM E26BYK 145 MHz 2-Element Parasitic Dipole (Driven + Passive) - Free Space",
-        "CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)",
-        f"CM Driven L1 = {l1_mm} mm (X=0) | Passive L2 = {l2_mm} mm (X={d_mm} mm) | Spacing D = {d_mm} mm",
-        "CE",
-        f"GW 1 {NUM_SEGMENTS} 0 0 {-half_l1:.7f} 0 0 {half_l1:.7f} {TUBE_RADIUS_M:.7f}",
-        f"GW 2 {NUM_SEGMENTS} {d_m:.7f} 0 {-half_l2:.7f} {d_m:.7f} 0 {half_l2:.7f} {TUBE_RADIUS_M:.7f}",
+    if l2_mm is None or d_mm is None:
+        lines = [
+            "CM E26BYK 145 MHz Single Driven Dipole (Passive Removed) - Free Space",
+            "CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)",
+            f"CM Driven L1 = {l1_mm} mm (X=0) | No Passive Element",
+            "CE",
+            f"GW 1 {NUM_SEGMENTS} 0 0 {-half_l1:.7f} 0 0 {half_l1:.7f} {TUBE_RADIUS_M:.7f}",
+        ]
+    else:
+        half_l2 = (l2_mm / 2.0) * 1e-3
+        d_m = d_mm * 1e-3
+        lines = [
+            "CM E26BYK 145 MHz 2-Element Parasitic Dipole (Driven + Passive) - Free Space",
+            "CM Conductor: 3/8 inch (9.525 mm OD) Aluminum Tube (sigma = 3.77e7 S/m)",
+            f"CM Driven L1 = {l1_mm} mm (X=0) | Passive L2 = {l2_mm} mm (X={d_mm} mm) | Spacing D = {d_mm} mm",
+            "CE",
+            f"GW 1 {NUM_SEGMENTS} 0 0 {-half_l1:.7f} 0 0 {half_l1:.7f} {TUBE_RADIUS_M:.7f}",
+            f"GW 2 {NUM_SEGMENTS} {d_m:.7f} 0 {-half_l2:.7f} {d_m:.7f} 0 {half_l2:.7f} {TUBE_RADIUS_M:.7f}",
+        ]
+    lines.extend([
         "GE 0",
         "GN -1",
         f"LD 5 0 0 0 {ALUMINUM_CONDUCTIVITY}",
@@ -104,7 +113,7 @@ def build_nec_deck(l1_mm: int, l2_mm: int, d_mm: int) -> str:
         f"FR 0 {NUM_FREQS} 0 0 {F_START_MHZ:.2f} {F_STEP_MHZ:.2f}",
         f"RP 0 1 {NUM_PHIS} 1000 90.0 0.0 0.0 {PHI_STEP_DEG:.1f}",
         "EN",
-    ]
+    ])
     return "\n".join(lines)
 
 
@@ -142,7 +151,6 @@ def parse_nec_output(text: str) -> list[dict]:
                     i = j
                     break
         elif cur is not None and "CURRENTS AND LOCATION" in line:
-            # Scan lines until we capture center segments of tag 1 (seg 11) and tag 2 (seg 32)
             j = i + 1
             found1 = False
             found2 = False
@@ -225,10 +233,11 @@ def extract_tracking_metrics(rows: list[dict]) -> dict[str, float | None]:
 
 
 def simulate_one_point(
-    i1: int, i2: int, id_: int, l1_mm: int, l2_mm: int, d_mm: int, work_root: Path
-) -> tuple[int, int, int, str, list[dict], dict[str, float | None]]:
-    """Run nec2dxs1K5.exe on one (l1_mm, l2_mm, d_mm) configuration."""
-    work_dir = work_root / f"a{i1:02d}_b{i2:02d}_d{id_:02d}"
+    i2: int, id_: int, l1_mm: int, l2_mm: int | None, d_mm: int | None, work_root: Path
+) -> tuple[int, int, list[dict], dict[str, float | None]]:
+    """Run nec2dxs1K5.exe on one configuration."""
+    tag = f"solo_{l1_mm}" if l2_mm is None else f"b{i2:02d}_d{id_:02d}"
+    work_dir = work_root / tag
     work_dir.mkdir(parents=True, exist_ok=True)
     in_name = "in.nec"
     out_name = "out.txt"
@@ -267,11 +276,11 @@ def simulate_one_point(
     in_path.unlink(missing_ok=True)
     out_path.unlink(missing_ok=True)
     metrics = extract_tracking_metrics(parsed)
-    return i1, i2, id_, nec_code, parsed, metrics
+    return i2, id_, parsed, metrics
 
 
-def write_formatted_json_lut(json_path: Path, js_path: Path, var_name: str, payload: dict) -> None:
-    """Write readable line-per-entry 3D JSON LUT plus offline file:// JS wrapper."""
+def write_manifest(json_path: Path, js_path: Path, var_name: str, payload: dict) -> None:
+    """Write lightweight manifest JSON + JS wrapper."""
     lines = ["{"]
     lines.append(f'  "meta": {json.dumps(payload["meta"], indent=4).replace(chr(10), chr(10) + "  ")},')
     lines.append(f'  "l1_mm": {json.dumps(payload["l1_mm"])},')
@@ -279,10 +288,10 @@ def write_formatted_json_lut(json_path: Path, js_path: Path, var_name: str, payl
     lines.append(f'  "d_mm": {json.dumps(payload["d_mm"])},')
     lines.append(f'  "freqs_mhz": {json.dumps(payload["freqs_mhz"])},')
     lines.append(f'  "phis_deg": {json.dumps(payload["phis_deg"])},')
-    lines.append('  "entries": [')
-    entries = payload["entries"]
-    for idx_e, entry in enumerate(entries):
-        comma = "," if idx_e < len(entries) - 1 else ""
+    lines.append('  "solo_entries": [')
+    solo_entries = payload["solo_entries"]
+    for idx_s, entry in enumerate(solo_entries):
+        comma = "," if idx_s < len(solo_entries) - 1 else ""
         lines.append("    " + json.dumps(entry, separators=(",", ":")) + comma)
     lines.append("  ]")
     lines.append("}\n")
@@ -290,88 +299,88 @@ def write_formatted_json_lut(json_path: Path, js_path: Path, var_name: str, payl
 
     compact_json = json.dumps(payload, separators=(",", ":"))
     js_content = (
-        f"// Auto-generated 3D JSON LUT mirror for offline file:// loading (source: {json_path.name})\n"
+        f"// Auto-generated 3D chunked LUT manifest for offline/http loading (source: {json_path.name})\n"
         f"window.{var_name} = {compact_json};\n"
     )
     js_path.write_text(js_content, encoding="utf-8")
 
 
+def write_chunk_json(chunk_path: Path, l1_mm: int, entries: list[dict]) -> None:
+    """Write one compact per-L1 JSON chunk."""
+    payload = {"l1_mm": l1_mm, "entries": entries}
+    tmp_path = chunk_path.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
+    tmp_path.replace(chunk_path)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Chunked 4nec2 2-element dipole 3D sweep")
+    parser.add_argument("--force", action="store_true", help="Re-simulate existing L1 chunk files")
+    args = parser.parse_args()
+
     if not NEC_EXE.exists():
         raise FileNotFoundError(f"4nec2 solver not found at {NEC_EXE}")
 
     repo_root = Path(__file__).resolve().parent.parent
     data_dir = repo_root / "data"
+    chunk_dir = data_dir / "two_elem_chunks"
     data_dir.mkdir(parents=True, exist_ok=True)
+    chunk_dir.mkdir(parents=True, exist_ok=True)
 
     l1_list = list(range(L1_MIN_MM, L1_MAX_MM + 1, L1_STEP_MM))
     l2_list = list(range(L2_MIN_MM, L2_MAX_MM + 1, L2_STEP_MM))
     d_list = list(range(D_MIN_MM, D_MAX_MM + 1, D_STEP_MM))
     freqs_mhz = [round(F_START_MHZ + i * F_STEP_MHZ, 4) for i in range(NUM_FREQS)]
-    phis_deg = [i * PHI_STEP_DEG for i in range(NUM_PHIS)]
+    phis_deg = [round(i * PHI_STEP_DEG, 4) for i in range(NUM_PHIS)]
 
     total_geoms = len(l1_list) * len(l2_list) * len(d_list)
+    per_chunk_geoms = len(l2_list) * len(d_list)
     print(f"4nec2 Engine  : {NEC_EXE}")
     print(f"Tube Spec     : 3/8\" ({TUBE_OD_MM} mm OD) Aluminum (sigma={ALUMINUM_CONDUCTIVITY} S/m)")
-    print(f"Driven L1     : {L1_MIN_MM}..{L1_MAX_MM} mm (step {L1_STEP_MM} mm -> {len(l1_list)} values)")
+    print(f"Driven L1     : {L1_MIN_MM}..{L1_MAX_MM} mm (step {L1_STEP_MM} mm -> {len(l1_list)} chunks)")
     print(f"Passive L2    : {L2_MIN_MM}..{L2_MAX_MM} mm (step {L2_STEP_MM} mm -> {len(l2_list)} values)")
     print(f"Spacing D     : {D_MIN_MM}..{D_MAX_MM} mm (step {D_STEP_MM} mm -> {len(d_list)} values)")
     print(f"Freq Sweep    : {F_START_MHZ}..{F_END_MHZ} MHz (step {F_STEP_MHZ} MHz -> {len(freqs_mhz)} freqs)")
     print(f"H-Plane Phis  : 0..180 deg (step {PHI_STEP_DEG} deg -> {len(phis_deg)} angles, symmetric 360 deg)")
-    print(f"Total Grid    : {total_geoms:,} geometries x {len(freqs_mhz)} freqs = {total_geoms * len(freqs_mhz):,} NEC-2 points")
+    print(f"Total Grid    : {total_geoms:,} geometries ({len(l1_list)} chunks x {per_chunk_geoms:,} geoms) + {len(l1_list)} solo baselines")
 
     t0 = time.perf_counter()
-    results_grid: dict[tuple[int, int, int], tuple[str, list[dict], dict[str, float | None]]] = {}
+    max_workers = min(16, (os.cpu_count() or 4))
 
-    with tempfile.TemporaryDirectory(prefix="nec2_2elem_") as tmp_dir:
+    # Step 1: Simulate all 76 solo (no-passive) baselines and write manifest right away
+    solo_grid: dict[int, tuple[list[dict], dict[str, float | None]]] = {}
+    with tempfile.TemporaryDirectory(prefix="nec2_2elem_solo_") as tmp_dir:
         tmp_path = Path(tmp_dir)
-        max_workers = min(16, (os.cpu_count() or 4))
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
-            futures = [
-                pool.submit(simulate_one_point, i1, i2, id_, l1, l2, d, tmp_path)
+            solo_futs = {
+                pool.submit(simulate_one_point, -1, -1, l1, None, None, tmp_path): i1
                 for i1, l1 in enumerate(l1_list)
-                for i2, l2 in enumerate(l2_list)
-                for id_, d in enumerate(d_list)
-            ]
-            done_count = 0
-            for fut in as_completed(futures):
-                i1, i2, id_, nec_code, rows, metrics = fut.result()
-                results_grid[(i1, i2, id_)] = (nec_code, rows, metrics)
-                done_count += 1
-                if done_count % 500 == 0 or done_count == total_geoms:
-                    elapsed = time.perf_counter() - t0
-                    print(f"  Completed {done_count:4d}/{total_geoms} geometries ({elapsed:.1f}s)")
+            }
+            for fut in as_completed(solo_futs):
+                i1 = solo_futs[fut]
+                _i2, _id, rows, metrics = fut.result()
+                solo_grid[i1] = (rows, metrics)
 
-    entries = []
-    missing_fres = 0
+    solo_entries = []
     for i1, l1 in enumerate(l1_list):
-        for i2, l2 in enumerate(l2_list):
-            for id_, d in enumerate(d_list):
-                nec_code, rows, metrics = results_grid[(i1, i2, id_)]
-                if metrics["f_res_mhz"] is None:
-                    missing_fres += 1
-                pat_flat = [int(round(g * 10)) for row in rows for g in row["pat"]]
-                entries.append({
-                    "l1_mm": l1,
-                    "l2_mm": l2,
-                    "d_mm": d,
-                    "f_res_mhz": metrics["f_res_mhz"],
-                    "r_res_ohm": metrics["r_res_ohm"],
-                    "f_min_swr_mhz": metrics["f_min_swr_mhz"],
-                    "min_swr": metrics["min_swr"],
-                    "nec_code": nec_code,
-                    "r_x100": [int(round(row["r"] * 100)) for row in rows],
-                    "x_x100": [int(round(row["x"] * 100)) for row in rows],
-                    "i1_ma_x100": [int(round(row["i1_mag"] * 100)) for row in rows],
-                    "i1_ph_x10": [int(round(row["i1_ph"] * 10)) for row in rows],
-                    "i2_ma_x100": [int(round(row["i2_mag"] * 100)) for row in rows],
-                    "i2_ph_x10": [int(round(row["i2_ph"] * 10)) for row in rows],
-                    "pat_x10": pat_flat,
-                })
+        rows, metrics = solo_grid[i1]
+        pat_flat = [int(round(g * 10)) for row in rows for g in row["pat"]]
+        solo_entries.append({
+            "l1_mm": l1,
+            "f_res_mhz": metrics["f_res_mhz"],
+            "r_res_ohm": metrics["r_res_ohm"],
+            "f_min_swr_mhz": metrics["f_min_swr_mhz"],
+            "min_swr": metrics["min_swr"],
+            "r_x100": [int(round(row["r"] * 100)) for row in rows],
+            "x_x100": [int(round(row["x"] * 100)) for row in rows],
+            "i1_ma_x100": [int(round(row["i1_mag"] * 100)) for row in rows],
+            "i1_ph_x10": [int(round(row["i1_ph"] * 10)) for row in rows],
+            "pat_x10": pat_flat,
+        })
 
-    payload = {
+    manifest_payload = {
         "meta": {
-            "schema": "nec2-json-lut-3d-2elem-v1",
+            "schema": "nec2-json-lut-3d-2elem-chunked-v1",
             "title": "E26BYK 2-Element Parasitic Dipole (Driven L1 + Passive L2, Spacing D, Free Space)",
             "solver": "4nec2 nec2dxs1K5 (NEC-2 Double Precision, Method of Moments)",
             "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -389,23 +398,83 @@ def main() -> None:
             "current_scale": 100,
             "phase_scale": 10,
             "pattern_scale": 10,
+            "chunked": True,
+            "chunk_dir": "data/two_elem_chunks",
+            "chunk_pattern": "L1_{l1:04d}.json",
         },
         "l1_mm": l1_list,
         "l2_mm": l2_list,
         "d_mm": d_list,
         "freqs_mhz": freqs_mhz,
         "phis_deg": phis_deg,
-        "entries": entries,
+        "solo_entries": solo_entries,
     }
 
     json_path = data_dir / "two_elem_dipole145_freespace_lut.json"
     js_path = data_dir / "two_elem_dipole145_freespace_lut.js"
-    write_formatted_json_lut(json_path, js_path, "TWO_ELEM_DIPOLE145_FREESPACE_LUT", payload)
+    write_manifest(json_path, js_path, "TWO_ELEM_DIPOLE145_FREESPACE_LUT", manifest_payload)
+    print(f"Manifest written  : {json_path} ({json_path.stat().st_size / 1024:.1f} KB) [{time.perf_counter() - t0:.1f}s]")
+
+    # Step 2: Simulate & save one L1 chunk at a time (resumable, starts with 960 mm first so default view is ready fast!)
+    order_l1 = sorted(l1_list, key=lambda v: (0 if v == 960 else 1, v))
+    total_bytes = 0
+    skipped = 0
+
+    for idx_c, l1 in enumerate(order_l1, start=1):
+        chunk_path = chunk_dir / f"L1_{l1:04d}.json"
+        if chunk_path.exists() and not args.force:
+            total_bytes += chunk_path.stat().st_size
+            skipped += 1
+            continue
+
+        tc = time.perf_counter()
+        chunk_grid: dict[tuple[int, int], tuple[list[dict], dict[str, float | None]]] = {}
+        with tempfile.TemporaryDirectory(prefix=f"nec2_2elem_L1_{l1}_") as tmp_dir:
+            tmp_path = Path(tmp_dir)
+            with ThreadPoolExecutor(max_workers=max_workers) as pool:
+                futures = [
+                    pool.submit(simulate_one_point, i2, id_, l1, l2, d, tmp_path)
+                    for i2, l2 in enumerate(l2_list)
+                    for id_, d in enumerate(d_list)
+                ]
+                for fut in as_completed(futures):
+                    i2, id_, rows, metrics = fut.result()
+                    chunk_grid[(i2, id_)] = (rows, metrics)
+
+        entries = []
+        for i2, l2 in enumerate(l2_list):
+            for id_, d in enumerate(d_list):
+                rows, metrics = chunk_grid[(i2, id_)]
+                pat_flat = [int(round(g * 10)) for row in rows for g in row["pat"]]
+                entries.append({
+                    "l2_mm": l2,
+                    "d_mm": d,
+                    "f_res_mhz": metrics["f_res_mhz"],
+                    "r_res_ohm": metrics["r_res_ohm"],
+                    "f_min_swr_mhz": metrics["f_min_swr_mhz"],
+                    "min_swr": metrics["min_swr"],
+                    "r_x100": [int(round(row["r"] * 100)) for row in rows],
+                    "x_x100": [int(round(row["x"] * 100)) for row in rows],
+                    "i1_ma_x100": [int(round(row["i1_mag"] * 100)) for row in rows],
+                    "i1_ph_x10": [int(round(row["i1_ph"] * 10)) for row in rows],
+                    "i2_ma_x100": [int(round(row["i2_mag"] * 100)) for row in rows],
+                    "i2_ph_x10": [int(round(row["i2_ph"] * 10)) for row in rows],
+                    "pat_x10": pat_flat,
+                })
+
+        write_chunk_json(chunk_path, l1, entries)
+        sz = chunk_path.stat().st_size
+        total_bytes += sz
+        elapsed = time.perf_counter() - t0
+        if idx_c == 1 or idx_c % 5 == 0 or idx_c == len(order_l1):
+            print(
+                f"  Chunk {idx_c:2d}/{len(order_l1)} (L1={l1:4d} mm): {sz / (1024 * 1024):.2f} MB "
+                f"in {time.perf_counter() - tc:.1f}s (total elapsed {elapsed:.1f}s)",
+                flush=True,
+            )
 
     total_time = time.perf_counter() - t0
-    print(f"\nDone in {total_time:.2f}s! (missing f_res = {missing_fres})")
-    print(f"JSON Lookup Table : {json_path} ({json_path.stat().st_size / (1024 * 1024):.2f} MB)")
-    print(f"JS Offline Mirror : {js_path} ({js_path.stat().st_size / (1024 * 1024):.2f} MB)")
+    print(f"\nDone in {total_time:.1f}s! ({len(l1_list)} chunks, skipped={skipped}, total={total_bytes / (1024 * 1024):.1f} MB)")
 
 
 if __name__ == "__main__":

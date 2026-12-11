@@ -46,11 +46,11 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 - **Outputs Visualized:** Length & bend-ratio sliders, NEC-parsed C-shape blueprint with $0\%$ unbent ghost reference, Input Impedance ($R, X, |Z|$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart, **2D $L \times \text{Bent Ratio}$ Map** tracking both **iso-resonant frequency ($f_{\text{res}}$)** and **iso-minimum-VSWR frequency ($f_{\text{min SWR}}$)** contour lines, and live **4nec2 `.nec` code box** (`Stored LUT`, `SY` parametric, or numeric `GW` cards) with copy and `.nec` download
 
 ### 3. 2-Element Parasitic Dipole (Driven + Passive Element, Free Space)
-- **Driven Element Length ($L_1$, $X=0$):** $860\text{ mm}$ to $1060\text{ mm}$ ($20\text{ mm}$ step $\rightarrow 11$ lengths)
-- **Passive Element Length ($L_2$, $X=+D$):** $820\text{ mm}$ to $1100\text{ mm}$ ($20\text{ mm}$ step $\rightarrow 15$ lengths; covers Director $L_2 < L_1$ and Reflector $L_2 > L_1$)
-- **Element Spacing ($D$):** $100\text{ mm}$ to $600\text{ mm}$ ($25\text{ mm}$ step $\rightarrow 21$ spacings)
-- **Frequency Sweep ($f$):** $130.0\text{ MHz}$ to $164.0\text{ MHz}$ ($1.0\text{ MHz}$ step $\rightarrow 35$ frequencies; $3,465$ geometries / $121,275$ 4nec2 points)
-- **Outputs Visualized:** Live 2-element geometry with beam direction, Input Impedance & Resistance ($R, X, |Z|$) with resonant frequency ($f_{\text{res}}$), $50\ \Omega$ VSWR, **Element Current Magnitudes ($|I_1|, |I_2|$) & Phase Shift ($\Delta\phi = \angle I_2 - \angle I_1$)** with phasor inset, **H-Plane Polar Radiation Pattern** ($\theta = 90^\circ$, full $360^\circ$ with Max Gain, F/B ratio, and $-3\text{ dB}$ beamwidth), and `.nec` export
+- **Driven Element Length ($L_1$, $X=0$):** $750\text{ mm}$ to $1500\text{ mm}$ ($10\text{ mm}$ step $\rightarrow 76$ lengths, stored as 76 on-demand JSON chunks in `data/two_elem_chunks/`)
+- **Passive Element Length ($L_2$, $X=+D$):** $750\text{ mm}$ to $1500\text{ mm}$ ($10\text{ mm}$ step $\rightarrow 76$ lengths; covers Director $L_2 < L_1$, Reflector $L_2 > L_1$, plus a **Passive ON/OFF** toggle backed by 76 solo driven-element baselines)
+- **Element Spacing ($D$):** $100\text{ mm}$ to $1050\text{ mm}$ ($50\text{ mm}$ step $\rightarrow 20$ spacings, up to $\sim \lambda/2$ at $145\text{ MHz}$)
+- **Frequency Sweep ($f$):** $132.0\text{ MHz}$ to $162.0\text{ MHz}$ ($1.0\text{ MHz}$ step $\rightarrow 31$ frequencies; $115,520$ 2-element geometries / $3,581,120$ 4nec2 points $+ 76$ solo baselines)
+- **Outputs Visualized:** Live 2-element geometry with beam direction, Input Impedance & Resistance ($R, X, |Z|$) with resonant frequency ($f_{\text{res}}$), $50\ \Omega$ VSWR, Normalized $50\ \Omega$ Smith Chart (with solo dipole reference), **Element Current Magnitudes ($|I_1|, |I_2|$) & Phase Shift ($\Delta\phi = \angle I_2 - \angle I_1$)** with phasor inset, **H-Plane Polar Radiation Pattern** ($\theta = 90^\circ$, $7.5^\circ$ angular resolution, fixed $+10\text{ dBi}$ scale, Max Gain, F/B ratio, and $-3\text{ dB}$ beamwidth), and `.nec` export
 
 ## Project Structure
 
@@ -70,8 +70,9 @@ Instead of chasing a single theoretical optimum, the goal of this project is to 
 │   ├── dipole145_freespace_lut.js           # Same data as a JS global, so index.html works from file://
 │   ├── bent_dipole145_freespace_lut.json    # Bent-Tip Dipole JSON LUT (NEC deck + R/X per bend %)
 │   ├── bent_dipole145_freespace_lut.js      # Same data as a JS global, so index.html works from file://
-│   ├── two_elem_dipole145_freespace_lut.json # 2-Element Dipole 3D JSON LUT (R/X, currents, pattern)
-│   └── two_elem_dipole145_freespace_lut.js  # Same data as a JS global, so index.html works from file://
+│   ├── two_elem_dipole145_freespace_lut.json # 2-Element Dipole manifest + 76 solo baselines
+│   ├── two_elem_dipole145_freespace_lut.js  # Manifest JS global wrapper
+│   └── two_elem_chunks/                     # 76 on-demand per-L1 JSON chunks (L1_0750.json .. L1_1500.json)
 └── README.md
 ```
 
